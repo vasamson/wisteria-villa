@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import App from "../../admin/App.tsx";
+import { photoMap } from "../../lib/images";
+const photos = await photoMap(480);
+---
+
+<Base title="Espace propriétaire · Wisteria Villa" description="Administration des réservations." noindex bare>
+  <App client:only="preact" photos={photos} />
+</Base>

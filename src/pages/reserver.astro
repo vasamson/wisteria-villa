@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import ReserveFlow from "../components/booking/ReserveFlow.tsx";
+import { getContent } from "../lib/content";
+import { photoUrl } from "../lib/images";
+
+const { rooms } = await getContent();
+const covers = Object.fromEntries(await Promise.all(rooms.map(async (r) => [r.id, await photoUrl(r.photos[0]?.src, 800)])));
+---
+
+<Base title="Réserver votre séjour · Wisteria Villa, Écully" description="Réservez directement votre chambre d'hôtes à Wisteria Villa, Écully : disponibilités en temps réel, paiement sécurisé, petit-déjeuner inclus." noindex>
+  <section class="container reserve">
+    <p class="eyebrow">Réservation directe</p>
+    <h1>Réserver <em>votre séjour</em></h1>
+    <ReserveFlow client:load covers={covers} />
+  </section>
+</Base>
+
+<style>
+  .reserve { padding-block: clamp(32px, 5vw, 64px) clamp(70px, 9vw, 120px); }
+  .reserve h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: clamp(28px, 4vw, 48px); }
+  .reserve h1 em { color: var(--wisteria-deep); }
+</style>

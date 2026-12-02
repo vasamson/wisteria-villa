@@ -1,0 +1,20 @@
+# Configuration Supabase CLI (extrait). Les fonctions publiques n'exigent pas de jeton utilisateur.
+project_id = "wisteria-villa"
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.guest]
+verify_jwt = false
+
+[functions.ical]
+verify_jwt = false
+
+[functions.ical-sync]
+verify_jwt = false
+
+[functions.admin-actions]
+verify_jwt = false

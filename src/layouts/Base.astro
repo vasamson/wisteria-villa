@@ -1,0 +1,81 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getContent } from "../lib/content";
+import { DEMO, url } from "../lib/config";
+import { photoUrl } from "../lib/images";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string; // src "local:..." ou URL
+  imageAlt?: string;
+  noindex?: boolean;
+  jsonld?: object[];
+  bare?: boolean; // sans en-tête/pied (admin)
+  headerTone?: "light" | "dark";
+}
+const { title, description, image, imageAlt, noindex: noindexProp = false, jsonld = [], bare = false } = Astro.props;
+// Version de test (PREVIEW=1 au build) : aucune page ne doit être indexée
+const noindex = noindexProp || process.env.PREVIEW === "1";
+const { settings } = await getContent();
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogSrc = image || "local:maison/wisteria-villa-maison-ecully.jpg";
+const ogUrl = new URL(await photoUrl(ogSrc, 1200, "jpg"), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    <meta name="theme-color" content="#001b3f" />
+    <link rel="icon" type="image/svg+xml" href={url("favicon.svg")} />
+    <link rel="apple-touch-icon" href={url("apple-touch-icon.png")} />
+    <link rel="sitemap" href={url("sitemap-index.xml")} />
+
+    <!-- Partage (Facebook, WhatsApp, iMessage…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={settings.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="geo.region" content="FR-69" />
+    <meta name="geo.placename" content="Écully" />
+    <meta name="geo.position" content={`${settings.geo.lat};${settings.geo.lng}`} />
+
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    {DEMO && !bare && (
+      <div class="demo-banner">Version de démonstration : réservations et paiements simulés. <a href={url("admin/")}>Voir l'espace propriétaire →</a></div>
+    )}
+    {!bare && <Header />}
+    <main id="contenu">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <script>
+      // Apparition douce des sections au défilement
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      const watch = () => document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
+      watch();
+      document.addEventListener("astro:page-load", watch);
+    </script>
+  </body>
+</html>

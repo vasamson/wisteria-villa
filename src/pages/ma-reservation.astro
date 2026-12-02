@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import GuestSpace from "../components/booking/GuestSpace.tsx";
+import { getContent } from "../lib/content";
+import { photoUrl } from "../lib/images";
+
+const { rooms, settings } = await getContent();
+const covers = Object.fromEntries(await Promise.all(rooms.map(async (r) => [r.id, await photoUrl(r.photos[0]?.src, 900)])));
+const h = (t: string) => t.replace(":00", "h").replace(":", "h");
+---
+
+<Base title="Ma réservation · Wisteria Villa" description="Consultez votre réservation et échangez avec votre hôte." noindex>
+  <section class="container guest">
+    <GuestSpace client:only="preact" covers={covers}
+      address={`${settings.address.street}, ${settings.address.postal_code} ${settings.address.city}`}
+      mapsUrl={settings.google_maps_url} phone={settings.phone} phoneDisplay={settings.phone_display}
+      checkin={`entre ${h(settings.checkin_from)} et ${h(settings.checkin_to)}`} checkout={`avant ${h(settings.checkout_until)}`} />
+  </section>
+</Base>
+
+<style>
+  .guest { padding-block: clamp(36px, 6vw, 80px) clamp(70px, 9vw, 120px); min-height: 60vh; }
+</style>

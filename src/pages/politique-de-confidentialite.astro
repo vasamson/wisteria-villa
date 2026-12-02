@@ -1,0 +1,32 @@
+---
+import Prose from "../layouts/Prose.astro";
+import { getContent } from "../lib/content";
+const { settings: s } = await getContent();
+---
+
+<Prose title="Politique de confidentialité · Wisteria Villa" heading="Politique de confidentialité" description="Comment Wisteria Villa traite vos données personnelles lors d'une réservation." noindex>
+  <h2>Responsable du traitement</h2>
+  <p>{s.owner}, {s.name}, {s.address.street}, {s.address.postal_code} {s.address.city} · <a href={`mailto:${s.email}`}>{s.email}</a></p>
+
+  <h2>Données collectées</h2>
+  <p>Lors d'une réservation : nom, e-mail, téléphone, dates et composition du séjour, messages échangés avec l'hôte. Les données de paiement sont traitées exclusivement par Stripe et ne sont jamais stockées par nos soins.</p>
+
+  <h2>Finalités et base légale</h2>
+  <ul>
+    <li>Gestion de votre réservation et de votre séjour (exécution du contrat).</li>
+    <li>Échanges avec votre hôte via la messagerie (exécution du contrat).</li>
+    <li>Obligations comptables et fiscales, dont la taxe de séjour (obligation légale).</li>
+  </ul>
+
+  <h2>Durée de conservation</h2>
+  <p>Les données de réservation sont conservées 3 ans après votre séjour, puis supprimées, sauf obligation légale (10 ans pour les pièces comptables).</p>
+
+  <h2>Destinataires et sous-traitants</h2>
+  <p>Supabase (hébergement des données, Union européenne), Stripe (paiement), Resend (envoi des e-mails). Aucune donnée n'est vendue ni utilisée à des fins publicitaires.</p>
+
+  <h2>Cookies</h2>
+  <p>Ce site n'utilise aucun cookie publicitaire ni de mesure d'audience tierce. Seul un stockage technique, nécessaire au fonctionnement de la réservation, est utilisé dans votre navigateur.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition. Écrivez à <a href={`mailto:${s.email}`}>{s.email}</a>. Vous pouvez également saisir la CNIL (cnil.fr).</p>
+</Prose>

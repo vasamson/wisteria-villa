@@ -1,0 +1,83 @@
+---
+import motif from "../assets/logo/logo-wisteria-villa_Motif-01.svg?raw";
+import { url } from "../lib/config";
+import { getContent } from "../lib/content";
+const { rooms, settings } = await getContent();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="motif" aria-hidden="true" set:html={motif.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "fm-")} />
+  <div class="container">
+    <div class="cta">
+      <p class="eyebrow">Réservation directe</p>
+      <h2>Réservez <em>en direct</em>, sans frais de plateforme.</h2>
+      <a class="btn btn-light btn-lg" href={url("reserver/")}>Voir les disponibilités</a>
+    </div>
+
+    <div class="grid">
+      <div>
+        <p class="wordmark">Wisteria Villa</p>
+        <p class="muted-l">{settings.tagline}</p>
+        <address>
+          {settings.address.street}<br />{settings.address.postal_code} {settings.address.city}<br />
+          <a href={`tel:${settings.phone}`}>{settings.phone_display}</a><br />
+          <a href={`mailto:${settings.email}`}>{settings.email}</a>
+        </address>
+      </div>
+      <div>
+        <p class="h">Les chambres</p>
+        <ul>{rooms.map((r) => <li><a href={url(`${r.id}/`)}>{r.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <p class="h">Séjourner</p>
+        <ul>
+          <li><a href={url("sejourner-a-ecully/")}>Écully &amp; l'ouest lyonnais</a></li>
+          <li><a href={`${url("/")}#acces`}>Accès &amp; transports</a></li>
+          <li><a href={`${url("/")}#faq`}>Questions fréquentes</a></li>
+          <li><a href={url("ma-reservation/")}>Ma réservation</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="h">Suivez-nous</p>
+        <ul>
+          <li><a href={settings.instagram} rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href={settings.facebook} rel="noopener" target="_blank">Facebook</a></li>
+          <li><a href={settings.google_maps_url} rel="noopener" target="_blank">Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legal">
+      <span>© {year} Wisteria Villa · Chambres d'hôtes à Écully (69)</span>
+      <span>
+        <a href={url("mentions-legales/")}>Mentions légales</a>
+        <a href={url("conditions-generales-de-vente/")}>CGV</a>
+        <a href={url("politique-de-confidentialite/")}>Confidentialité</a>
+        <a href={url("admin/")} rel="nofollow">Espace propriétaire</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { position: relative; overflow: hidden; background: var(--ink); color: #e9ecf5; padding: clamp(80px, 10vw, 130px) 0 32px; }
+  .motif { position: absolute; width: min(70vw, 760px); right: -14%; top: -12%; opacity: 0.09; pointer-events: none; }
+  .motif :global(svg) { width: 100%; height: auto; }
+  .cta { max-width: 760px; margin-bottom: clamp(60px, 8vw, 100px); position: relative; }
+  .cta .eyebrow { color: var(--wisteria); }
+  .cta h2 { color: #fff; margin-bottom: 32px; }
+  .cta em { color: var(--wisteria); }
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-top: 48px; border-top: 1px solid rgba(255, 255, 255, 0.14); position: relative; }
+  .wordmark { font-family: var(--serif); font-size: 1.9rem; color: #fff; margin: 0 0 4px; letter-spacing: 0.04em; }
+  .muted-l { color: rgba(233, 236, 245, 0.6); font-size: 0.9rem; }
+  address { font-style: normal; line-height: 1.8; font-size: 0.95rem; }
+  .h { font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wisteria); font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.95rem; }
+  a:not(.btn) { text-decoration: none; color: inherit; transition: color 0.2s; }
+  a:not(.btn):hover { color: #fff; text-decoration: underline; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.8rem; color: rgba(233, 236, 245, 0.55); }
+  .legal span:last-child { display: flex; flex-wrap: wrap; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>

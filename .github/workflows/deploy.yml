@@ -1,0 +1,53 @@
+name: Publier le site
+
+# Ne s'exécute que lorsque le code est poussé sur GitHub (rien n'est en ligne avant).
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [publish] # bouton « Publier le site » de l'admin
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # reconstruction chaque nuit
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: BASE_PATH="${BASE_PATH:-/${GITHUB_REPOSITORY#*/}/}" npm run build
+        env:
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+          # Par défaut : version de test sur https://<compte>.github.io/<depot>/
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+          # Version de test non indexée par Google. Au lancement : variable PREVIEW = 0
+          PREVIEW: ${{ vars.PREVIEW || '1' }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

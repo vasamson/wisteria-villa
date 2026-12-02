@@ -1,0 +1,47 @@
+---
+import Prose from "../layouts/Prose.astro";
+import Photo from "../components/Photo.astro";
+import { getContent } from "../lib/content";
+import { url } from "../lib/config";
+import { breadcrumbSchema } from "../lib/seo";
+const { rooms } = await getContent();
+const site = Astro.site!;
+---
+
+<Prose
+  title="Séjourner à Écully : écoles, Eurexpo, Lyon et Monts d'Or | Wisteria Villa"
+  heading="Séjourner à <em>Écully</em>, aux portes de Lyon"
+  eyebrow="Guide du quartier"
+  description="Où dormir à Écully ? Chambres d'hôtes près de l'EM Lyon, de Centrale Lyon et de l'Institut Paul Bocuse, à proximité d'Eurexpo, du centre de Lyon et des Monts d'Or."
+  jsonld={[breadcrumbSchema([{ name: "Accueil", url: new URL(url("/"), site).href }, { name: "Séjourner à Écully", url: new URL(url("sejourner-a-ecully/"), site).href }])]}
+>
+  <p class="lead">Écully est une ville verte de l'ouest lyonnais, à la fois tranquille et toute proche de Lyon. Wisteria Villa se trouve en plein centre, à 200 mètres des transports en commun.</p>
+
+  <h2>Pour les familles d'étudiants et les jurys</h2>
+  <p>Écully accueille trois établissements d'enseignement supérieur réputés : <strong>EM Lyon Business School</strong>, <strong>l'École Centrale de Lyon</strong> et <strong>l'Institut Paul Bocuse</strong>. Rentrée, remise de diplômes, concours, oraux ou visite à votre enfant : nos chambres, avec leur coin cuisine et leur séjour, sont idéales pour quelques nuits ou plusieurs semaines.</p>
+
+  <h2>Pour les déplacements professionnels</h2>
+  <p>Salons à <strong>Eurexpo</strong>, rendez-vous dans l'ouest lyonnais ou au centre-ville : vous êtes à environ 25 minutes d'Eurexpo et de l'aéroport Lyon Saint-Exupéry, proches des axes autoroutiers. Wi-Fi gratuit, grande table pour travailler et petit-déjeuner servi tôt en semaine (dès 8h). Une réduction s'applique automatiquement aux longs séjours.</p>
+
+  <h2>Pour découvrir Lyon</h2>
+  <ul class="cards">
+    <li><strong>Vieux-Lyon &amp; Fourvière</strong>Le quartier Renaissance, ses traboules et la basilique, inscrits au patrimoine mondial de l'UNESCO.</li>
+    <li><strong>La Presqu'île</strong>Place Bellecour, les quais de Saône et du Rhône, boutiques et bouchons lyonnais.</li>
+    <li><strong>Les Monts d'Or</strong>Sentiers de randonnée, villages de pierre et panoramas, juste au nord d'Écully.</li>
+    <li><strong>Le Beaujolais</strong>Villages des pierres dorées et vignobles, à moins d'une heure de route.</li>
+  </ul>
+
+  <h2>Nos chambres</h2>
+  <ul class="cards">
+    {rooms.map((r) => (
+      <li>
+        <a href={url(`${r.id}/`)} style="text-decoration:none">
+          <Photo src={r.photos[0]?.src} alt={r.photos[0]?.alt} sizes="300px" widths={[400]} style="border-radius:10px;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px;width:100%" />
+          <strong>{r.name}</strong>
+        </a>
+        {r.tagline}
+      </li>
+    ))}
+  </ul>
+  <p style="margin-top:32px"><a class="btn" href={url("reserver/")}>Voir les disponibilités</a></p>
+</Prose>

@@ -1,0 +1,28 @@
+---
+import Base from "./Base.astro";
+interface Props { title: string; heading: string; description: string; eyebrow?: string; noindex?: boolean; jsonld?: object[] }
+const { title, heading, description, eyebrow = "Informations", noindex = false, jsonld = [] } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex} jsonld={jsonld}>
+  <article class="container prose-wrap">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 set:html={heading} />
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+
+<style>
+  .prose-wrap { padding-block: clamp(40px, 6vw, 90px) clamp(70px, 9vw, 120px); max-width: 860px; }
+  .prose-wrap h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 0.7em; }
+  .prose-wrap h1 :global(em) { color: var(--wisteria-deep); }
+  .prose :global(h2) { font-size: 1.7rem; margin: 2.2em 0 0.6em; }
+  .prose :global(h3) { font-size: 1.25rem; margin: 1.6em 0 0.4em; }
+  .prose :global(p), .prose :global(li) { color: var(--ink-2); }
+  .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(li) { margin-bottom: 0.4em; }
+  .prose :global(.note) { background: var(--wisteria-soft); color: var(--wisteria-deep); padding: 14px 18px; border-radius: 12px; font-size: 0.9rem; }
+  .prose :global(.cards) { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; padding: 0; list-style: none; }
+  .prose :global(.cards li) { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); margin: 0; }
+  .prose :global(.cards strong) { font-family: var(--serif); font-weight: 450; font-size: 1.2rem; display: block; margin-bottom: 6px; color: var(--ink); }
+</style>

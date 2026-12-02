@@ -1,0 +1,274 @@
+---
+import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import BookingWidget from "../components/booking/BookingWidget.tsx";
+import { getContent } from "../lib/content";
+import { url } from "../lib/config";
+import { photoUrl } from "../lib/images";
+import { AMENITIES, amenityIcon } from "../lib/amenities";
+import { breadcrumbSchema, roomSchema } from "../lib/seo";
+import type { Room } from "../lib/types";
+
+export async function getStaticPaths() {
+  const { rooms } = await getContent();
+  return rooms.map((room) => ({ params: { room: room.id }, props: { room } }));
+}
+
+const { room } = Astro.props as { room: Room };
+const { rooms, settings } = await getContent();
+const site = Astro.site!;
+const others = rooms.filter((r) => r.id !== room.id);
+const pageUrl = new URL(url(`${room.id}/`), site).href;
+const cover = new URL(await photoUrl(room.photos[0]?.src, 1200, "jpg"), site).href;
+const paragraphs = room.description.split(/\n\s*\n/).filter(Boolean);
+const h = (t: string) => t.replace(":00", "h").replace(":", "h");
+const guestsLabel = room.max_guests > room.base_guests ? `${room.base_guests} à ${room.max_guests} voyageurs` : `${room.max_guests} voyageurs`;
+
+const jsonld = [
+  { "@context": "https://schema.org", ...roomSchema(room, pageUrl, cover), containedInPlace: { "@id": new URL("/#lodging", site).href, "@type": "BedAndBreakfast", name: settings.name } },
+  breadcrumbSchema([
+    { name: "Accueil", url: new URL(url("/"), site).href },
+    { name: "Chambres", url: new URL(url("/#chambres"), site).href },
+    { name: room.name, url: pageUrl },
+  ]),
+];
+const facts = [
+  { k: "Surface", v: `${room.size_m2} m²` },
+  { k: "Couchage", v: room.bed },
+  { k: "Capacité", v: guestsLabel },
+  { k: "Salle d'eau", v: "Privative" },
+];
+---
+
+<Base
+  title={`${room.name} · Chambre d'hôtes à Écully | Wisteria Villa`}
+  description={`${room.name} : ${room.short_description} ${room.size_m2} m², petit-déjeuner inclus, dès ${room.base_price} € la nuit à Écully, près de Lyon.`.slice(0, 300)}
+  image={room.photos[0]?.src}
+  imageAlt={room.photos[0]?.alt}
+  jsonld={jsonld}
+>
+  <article class="room-page" style={`--c:${room.color};--a:${room.accent}`}>
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d'Ariane">
+        <a href={url("/")}>Accueil</a><span>/</span><a href={`${url("/")}#chambres`}>Chambres</a><span>/</span><span aria-current="page">{room.name}</span>
+      </nav>
+
+      <header class="rp-head">
+        <div>
+          <p class="eyebrow">Chambre d'hôtes · Écully</p>
+          <h1>{room.name}</h1>
+        </div>
+        <p class="rp-tagline">{room.tagline}</p>
+      </header>
+
+      <!-- Galerie -->
+      <div class="gallery" data-count={Math.min(room.photos.length, 5)}>
+        {room.photos.slice(0, 5).map((p, i) => (
+          <button type="button" class={`g-item g-${i}`} data-open={i} aria-label={`Agrandir la photo : ${p.alt}`}>
+            <Photo src={p.src} alt={p.alt} eager={i === 0} sizes={i === 0 ? "(max-width: 760px) 100vw, 640px" : "(max-width: 760px) 50vw, 320px"} widths={i === 0 ? [640, 960, 1280] : [400, 640]} />
+          </button>
+        ))}
+        {room.photos.length > 1 && (
+          <button type="button" class="g-all" data-open="0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
+            Voir les {room.photos.length} photos
+          </button>
+        )}
+      </div>
+
+      <div class="rp-grid">
+        <div class="rp-main">
+          <ul class="facts">
+            {facts.map((f) => <li><span>{f.k}</span><strong>{f.v}</strong></li>)}
+          </ul>
+
+          <section class="rp-section">
+            {paragraphs.map((p, i) => <p class={i === 0 ? "lead" : ""}>{p}</p>)}
+          </section>
+
+          <section class="rp-section">
+            <h2>Ce que propose ce logement</h2>
+            <ul class="amenities">
+              {room.amenities.filter((a) => AMENITIES[a]).map((a) => (
+                <li><span set:html={amenityIcon(a)} />{AMENITIES[a].label}</li>
+              ))}
+              <li><span set:html={amenityIcon("nosmoking")} />Non-fumeur</li>
+            </ul>
+          </section>
+
+          <section class="rp-section rp-breakfast">
+            <Photo src="local:reve-en-soie/petit-dejeuner-the-granola.jpg" alt="Petit-déjeuner maison servi à Wisteria Villa" sizes="220px" widths={[300, 440]} />
+            <div>
+              <h2>Petit-déjeuner inclus</h2>
+              <p>Pain frais, viennoiseries, confitures, jus de fruits local, thé ou café, et gâteaux maison selon la saison. Servi de {settings.breakfast_weekdays} en semaine, {settings.breakfast_weekend} le week-end.</p>
+            </div>
+          </section>
+
+          <section class="rp-section">
+            <h2>Bon à savoir</h2>
+            <dl class="rules">
+              <div><dt>Arrivée</dt><dd>De {h(settings.checkin_from)} à {h(settings.checkin_to)}</dd></div>
+              <div><dt>Départ</dt><dd>Avant {h(settings.checkout_until)}</dd></div>
+              <div><dt>Voyageurs supp.</dt><dd>{room.max_guests > room.base_guests ? `${room.extra_adult} € / adulte, ${room.extra_child} € / enfant, par nuit` : "Logement pour 2 personnes"}</dd></div>
+              <div><dt>Bébés</dt><dd>Gratuit, lit parapluie sur demande</dd></div>
+              <div><dt>Accès</dt><dd>À l'étage, par un escalier</dd></div>
+              <div><dt>Animaux</dt><dd>Non acceptés</dd></div>
+              <div><dt>Stationnement</dt><dd>Dans la rue (pas de parking privé)</dd></div>
+              <div><dt>Annulation</dt><dd>Gratuite jusqu'à {settings.free_cancellation_days} jours avant</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <div class="rp-side">
+          <BookingWidget client:load roomId={room.id} basePrice={room.base_price} maxGuests={room.max_guests} />
+        </div>
+      </div>
+    </div>
+
+    <!-- Autres chambres -->
+    <section class="others">
+      <div class="container">
+        <p class="eyebrow">Les autres chambres</p>
+        <div class="others-grid">
+          {others.map((r) => (
+            <a href={url(`${r.id}/`)} class="other" style={`--oc:${r.color}`}>
+              <Photo src={r.photos[0]?.src} alt={r.photos[0]?.alt} sizes="(max-width: 760px) 90vw, 380px" widths={[400, 760]} />
+              <span class="o-name">{r.name}</span>
+              <span class="o-tag">{r.tagline}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Visionneuse -->
+    <dialog class="lightbox" aria-label={`Photos de ${room.name}`}>
+      <button type="button" class="lb-close" aria-label="Fermer">×</button>
+      <button type="button" class="lb-prev" aria-label="Photo précédente">‹</button>
+      <button type="button" class="lb-next" aria-label="Photo suivante">›</button>
+      <div class="lb-track">
+        {room.photos.map((p) => (
+          <figure class="lb-slide">
+            <Photo src={p.src} alt={p.alt} sizes="100vw" widths={[800, 1280, 1800]} />
+            <figcaption>{p.alt}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="lb-count"><span>1</span> / {room.photos.length}</p>
+    </dialog>
+  </article>
+</Base>
+
+<style>
+  .room-page { padding: 28px 0 0; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 26px; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .rp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 60px; flex-wrap: wrap; margin-bottom: 28px; }
+  .rp-head .eyebrow { color: var(--c); }
+  .rp-head h1 { margin: 0; animation: rise 1s var(--ease) both; }
+  .rp-tagline { font-family: var(--serif); font-style: italic; font-size: 1.35rem; color: var(--ink-2); max-width: 30ch; margin: 0 0 10px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+
+  /* Galerie façon Airbnb */
+  .gallery { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: clamp(320px, 52vw, 560px); border-radius: var(--radius); overflow: hidden; }
+  .g-item { padding: 0; border: 0; cursor: zoom-in; overflow: hidden; background: var(--c); }
+  .g-item :global(picture), .g-item :global(img) { width: 100%; height: 100%; }
+  .g-item :global(img) { object-fit: cover; transition: transform 1.2s var(--ease), opacity 0.4s; }
+  .g-item:hover :global(img) { transform: scale(1.04); opacity: 0.9; }
+  .g-0 { grid-row: span 2; }
+  .gallery[data-count="1"] { grid-template-columns: 1fr; }
+  .gallery[data-count="2"] .g-1 { grid-column: span 2; grid-row: span 2; }
+  .gallery[data-count="3"] .g-1, .gallery[data-count="3"] .g-2 { grid-column: span 2; }
+  .gallery[data-count="4"] .g-3 { grid-column: span 2; }
+  .g-all { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--ink); border-radius: 10px; padding: 9px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+
+  .rp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: clamp(32px, 6vw, 96px); padding: clamp(36px, 5vw, 60px) 0 clamp(60px, 8vw, 110px); align-items: start; }
+  .facts { list-style: none; margin: 0 0 36px; padding: 0 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-bottom: 1px solid var(--line); }
+  .facts span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); margin-bottom: 4px; }
+  .facts strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; line-height: 1.25; display: block; }
+  .rp-section { padding-bottom: 36px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+  .rp-section:last-child { border-bottom: 0; }
+  .rp-section h2 { font-size: 1.9rem; margin-bottom: 22px; }
+  .amenities { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+  .amenities li { display: flex; gap: 14px; align-items: center; }
+  .amenities span { color: var(--c); flex: none; }
+  .rp-breakfast { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; }
+  .rp-breakfast :global(img) { border-radius: 100px 100px 14px 14px; aspect-ratio: 0.85; object-fit: cover; width: 100%; }
+  .rp-breakfast h2 { margin-bottom: 10px; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
+  .rules div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 0.94rem; }
+  .rules dt { color: var(--ink-3); }
+  .rules dd { margin: 0; text-align: right; font-weight: 500; }
+
+  .others { background: var(--paper-2); padding: clamp(60px, 8vw, 100px) 0; }
+  .others-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .other { text-decoration: none; display: grid; gap: 4px; }
+  .other :global(img) { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; margin-bottom: 12px; transition: transform 0.8s var(--ease); width: 100%; }
+  .other:hover :global(img) { transform: translateY(-4px); }
+  .o-name { font-family: var(--serif); font-size: 1.5rem; border-left: 3px solid var(--oc); padding-left: 12px; }
+  .o-tag { font-size: 0.9rem; color: var(--ink-3); padding-left: 15px; }
+
+  /* Visionneuse */
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(4, 10, 24, 0.96); color: #fff; }
+  .lightbox::backdrop { background: rgba(4, 10, 24, 0.9); }
+  .lb-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lb-track::-webkit-scrollbar { display: none; }
+  .lb-slide { flex: 0 0 100%; height: 100%; margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 70px 40px; gap: 14px; }
+  .lb-slide :global(picture) { display: contents; }
+  .lb-slide :global(img) { max-height: calc(100dvh - 140px); max-width: 100%; width: auto; object-fit: contain; border-radius: 6px; }
+  .lb-slide figcaption { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); text-align: center; }
+  .lb-close, .lb-prev, .lb-next { position: absolute; z-index: 2; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+  .lb-close { top: 16px; right: 16px; }
+  .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-count { position: absolute; top: 26px; left: 0; right: 0; text-align: center; font-size: 0.85rem; margin: 0; pointer-events: none; }
+
+  @media (max-width: 900px) {
+    .rp-grid { grid-template-columns: 1fr; padding-bottom: 120px; }
+    .rp-side { order: -1; }
+    .others-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr; height: 72vw; min-height: 300px; border-radius: 14px; }
+    .g-0 { grid-column: span 2; grid-row: auto; }
+    .g-3, .g-4 { display: none; }
+    .gallery[data-count] .g-1, .gallery[data-count] .g-2 { grid-column: auto; grid-row: auto; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .amenities, .rules { grid-template-columns: 1fr; }
+    .rp-breakfast { grid-template-columns: 110px 1fr; gap: 18px; }
+    .lb-slide { padding: 60px 12px 30px; }
+    .lb-prev, .lb-next { display: none; }
+  }
+  @media (max-width: 520px) {
+    .others-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>(".lightbox")!;
+  const track = dlg.querySelector<HTMLElement>(".lb-track")!;
+  const count = dlg.querySelector<HTMLElement>(".lb-count span")!;
+  const slides = () => track.children.length;
+  const current = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i: number, smooth = true) => {
+    const n = (i + slides()) % slides();
+    track.scrollTo({ left: n * track.clientWidth, behavior: smooth ? "smooth" : "auto" });
+  };
+  document.querySelectorAll<HTMLElement>("[data-open]").forEach((b) =>
+    b.addEventListener("click", () => {
+      dlg.showModal();
+      // charge les images de la visionneuse immédiatement
+      dlg.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+      requestAnimationFrame(() => go(Number(b.dataset.open), false));
+    }),
+  );
+  track.addEventListener("scroll", () => (count.textContent = String(current() + 1)), { passive: true });
+  dlg.querySelector(".lb-close")!.addEventListener("click", () => dlg.close());
+  dlg.querySelector(".lb-prev")!.addEventListener("click", () => go(current() - 1));
+  dlg.querySelector(".lb-next")!.addEventListener("click", () => go(current() + 1));
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") go(current() + 1);
+    if (e.key === "ArrowLeft") go(current() - 1);
+  });
+</script>

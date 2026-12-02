@@ -1,0 +1,121 @@
+---
+import logo from "../assets/logo/logo-bleu-horizontale.svg?raw";
+import { url } from "../lib/config";
+import { getContent } from "../lib/content";
+const { rooms, settings } = await getContent();
+const home = url("/");
+---
+
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a href={home} class="brand" aria-label="Wisteria Villa, accueil" set:html={logo.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "hl-")} />
+
+    <nav class="nav" id="menu" aria-label="Navigation principale">
+      <div class="has-sub">
+        <a href={`${home}#chambres`}>Les chambres</a>
+        <div class="sub">
+          {rooms.map((r) => (
+            <a href={url(`${r.id}/`)} style={`--c:${r.color}`}><i></i>{r.name}</a>
+          ))}
+        </div>
+      </div>
+      <a href={`${home}#maison`}>La maison</a>
+      <a href={`${home}#petit-dejeuner`}>Petit-déjeuner</a>
+      <a href={url("sejourner-a-ecully/")}>Séjourner à Écully</a>
+      <a href={`${home}#faq`}>Questions</a>
+      <a class="nav-phone" href={`tel:${settings.phone}`}>{settings.phone_display}</a>
+    </nav>
+
+    <div class="actions">
+      <a class="btn btn-sm" href={url("reserver/")}>Réserver</a>
+      <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" data-burger>
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .site-header.scrolled { border-color: var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 78px; }
+  .brand { display: block; width: 210px; flex: none; color: var(--ink); }
+  .brand :global(svg) { width: 100%; height: auto; }
+  .nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); font-size: 0.92rem; }
+  .nav > a, .has-sub > a { text-decoration: none; position: relative; padding: 6px 0; color: var(--ink-2); transition: color 0.2s; }
+  .nav > a::after, .has-sub > a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease);
+  }
+  .nav > a:hover, .has-sub > a:hover { color: var(--ink); }
+  .nav > a:hover::after, .has-sub > a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav-phone { display: none; }
+  .has-sub { position: relative; }
+  .sub {
+    position: absolute; top: 100%; left: -18px; min-width: 230px; padding: 10px; margin-top: 10px;
+    background: var(--card); border-radius: 14px; box-shadow: var(--shadow-lg);
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: all 0.3s var(--ease);
+  }
+  .sub::before { content: ""; position: absolute; inset: -14px 0 auto 0; height: 14px; }
+  .has-sub:hover .sub, .has-sub:focus-within .sub { opacity: 1; visibility: visible; transform: none; }
+  .sub a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-family: var(--serif); font-size: 1.05rem; }
+  .sub a:hover { background: var(--paper); }
+  .sub i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  .btn-sm { padding: 0.7em 1.3em; font-size: 0.88rem; }
+  .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; cursor: pointer; position: relative; }
+  .burger span { position: absolute; left: 13px; right: 13px; height: 1.5px; background: var(--ink); transition: transform 0.35s var(--ease), top 0.35s var(--ease); }
+  .burger span:first-child { top: 17px; }
+  .burger span:last-child { top: 25px; }
+  .burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
+  .burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
+
+  @media (max-width: 1060px) {
+    .brand { width: 170px; }
+    .burger { display: block; }
+    .nav {
+      position: fixed; inset: 78px 0 auto 0; height: calc(100dvh - 78px); flex-direction: column; align-items: flex-start;
+      gap: 0; padding: 24px var(--gutter) 40px; background: var(--paper); overflow-y: auto;
+      opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.35s var(--ease);
+    }
+    .nav.open { opacity: 1; visibility: visible; transform: none; }
+    .nav > a, .has-sub > a { font-family: var(--serif); font-size: 1.8rem; padding: 12px 0; color: var(--ink); width: 100%; border-bottom: 1px solid var(--line); }
+    .nav > a::after, .has-sub > a::after { display: none; }
+    .has-sub { width: 100%; }
+    .sub { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; background: transparent; padding: 6px 0 10px 8px; margin: 0; min-width: 0; }
+    .nav-phone { display: block; font-family: var(--sans) !important; font-size: 1.1rem !important; border: 0 !important; margin-top: 16px; }
+  }
+  @media (max-width: 420px) {
+    .brand { width: 140px; }
+    .btn-sm { padding: 0.65em 1em; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const burger = document.querySelector<HTMLButtonElement>("[data-burger]")!;
+  const menu = document.getElementById("menu")!;
+  const onScroll = () => header.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  burger.addEventListener("click", () => {
+    const open = burger.getAttribute("aria-expanded") !== "true";
+    burger.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("open", open);
+    document.body.style.overflow = open ? "hidden" : "";
+  });
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+    burger.setAttribute("aria-expanded", "false");
+    menu.classList.remove("open");
+    document.body.style.overflow = "";
+  }));
+</script>

@@ -1,0 +1,32 @@
+{
+  "name": "Wisteria Villa",
+  "tagline": "Chambres d'hôtes de l'ouest lyonnais",
+  "owner": "Evelyne Durand",
+  "address": { "street": "14 avenue Édouard Payen", "postal_code": "69130", "city": "Écully", "region": "Auvergne-Rhône-Alpes", "country": "FR" },
+  "geo": { "lat": 45.77636, "lng": 4.77415 },
+  "phone": "+33671028205",
+  "phone_display": "06 71 02 82 05",
+  "email": "bienvenue@hebergement-ecully.fr",
+  "instagram": "https://www.instagram.com/wisteria_villa",
+  "facebook": "https://www.facebook.com/profile.php?id=61555782856033",
+  "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Wisteria+Villa+14+avenue+Edouard+Payen+69130+Ecully",
+  "checkin_from": "18:00",
+  "checkin_to": "20:00",
+  "checkout_until": "11:00",
+  "breakfast_weekdays": "8h00 – 9h00",
+  "breakfast_weekend": "8h30 – 10h00",
+  "tourist_tax_per_adult_night": 1.0,
+  "discounts": [
+    { "min_nights": 7, "pct": 10 },
+    { "min_nights": 28, "pct": 20 }
+  ],
+  "free_cancellation_days": 7,
+  "late_cancellation_refund_pct": 50,
+  "booking_window_days": 365,
+  "arrival_instructions": "Le check-in se fait entre 18h et 20h. En cas d'arrivée plus tardive, prévenez-nous par la messagerie : nous trouverons une solution. Vous pouvez déposer vos bagages en journée. Pas de parking privé : stationnement gratuit dans les rues voisines, et emplacement sécurisé pour les deux-roues.",
+  "templates": [
+    { "title": "Instructions d'arrivée", "body": "Bonjour {prenom},\n\nNous avons hâte de vous accueillir à Wisteria Villa le {arrivee} ! Le check-in se fait entre 18h et 20h au 14 avenue Édouard Payen, 69130 Écully. Le petit-déjeuner est servi de 8h à 9h en semaine, de 8h30 à 10h le week-end.\n\nÀ très bientôt,\nEvelyne" },
+    { "title": "Merci pour votre séjour", "body": "Bonjour {prenom},\n\nMerci d'avoir séjourné à Wisteria Villa ! Si vous avez apprécié votre séjour, un avis Google nous aiderait énormément : https://g.page/r/\n\nAu plaisir de vous revoir,\nEvelyne" },
+    { "title": "Arrivée tardive", "body": "Bonjour {prenom},\n\nPas de souci pour une arrivée plus tardive. Indiquez-nous simplement votre heure approximative et nous nous organisons.\n\nEvelyne" }
+  ]
+}

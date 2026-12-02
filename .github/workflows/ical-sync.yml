@@ -1,0 +1,16 @@
+name: Synchroniser Booking / Airbnb
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: ${{ vars.PUBLIC_SUPABASE_URL != '' }}
+    steps:
+      - name: Importer les calendriers iCal
+        run: |
+          curl -fsS -X POST "${{ vars.PUBLIC_SUPABASE_URL }}/functions/v1/ical-sync" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"

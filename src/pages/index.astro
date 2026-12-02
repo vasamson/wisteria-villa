@@ -1,0 +1,377 @@
+---
+import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import SearchBar from "../components/booking/SearchBar.tsx";
+import motif from "../assets/logo/logo-wisteria-villa_Motif-01.svg?raw";
+import { getContent } from "../lib/content";
+import { url } from "../lib/config";
+import { photoUrl } from "../lib/images";
+import { AMENITIES, amenityIcon } from "../lib/amenities";
+import { getFaq } from "../data/faq";
+import { faqSchema, lodgingSchema, websiteSchema } from "../lib/seo";
+
+const { rooms, settings } = await getContent();
+const site = Astro.site!;
+const faq = getFaq(settings);
+const minPrice = Math.min(...rooms.map((r) => r.base_price));
+const roomUrls = Object.fromEntries(rooms.map((r) => [r.id, new URL(url(`${r.id}/`), site).href]));
+const schemaImages = await Promise.all(
+  ["local:maison/wisteria-villa-maison-ecully.jpg", ...rooms.map((r) => r.photos[0]?.src)].filter(Boolean).map(async (s) => new URL(await photoUrl(s!, 1200, "jpg"), site).href),
+);
+
+const included = ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "cleaning", "towels", "coffee"];
+const nearby = [
+  { name: "Centre de Lyon", detail: "en bus, arrêt à 200 m" },
+  { name: "EM Lyon Business School", detail: "à Écully" },
+  { name: "École Centrale de Lyon", detail: "à Écully" },
+  { name: "Institut Paul Bocuse", detail: "à Écully" },
+  { name: "Eurexpo", detail: "≈ 25 min en voiture" },
+  { name: "Aéroport Saint-Exupéry", detail: "≈ 25 min en voiture" },
+];
+const motifSvg = motif.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "hm-");
+---
+
+<Base
+  title="Wisteria Villa · Chambres d'hôtes à Écully, près de Lyon"
+  description={`Quatre chambres d'hôtes de charme de 32 m² à Écully (69), aux portes de Lyon : salle d'eau privative, kitchenette, petit-déjeuner maison inclus. Dès ${minPrice} € la nuit, réservation directe.`}
+  image="local:reve-en-soie/reve-en-soie-salon-canape-velours.jpg"
+  imageAlt="Séjour de la chambre d'hôtes Rêve en soie à Écully"
+  jsonld={[lodgingSchema(settings, site, schemaImages, rooms, roomUrls), faqSchema(faq), websiteSchema(site, settings.name)]}
+>
+  <!-- ============================================================ HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow rise" style="--d:0">Chambres d'hôtes · Écully, ouest lyonnais</p>
+        <h1 class="rise" style="--d:1">Quatre chambres comme <em>de petits appartements</em>, aux portes de Lyon.</h1>
+        <p class="lead rise" style="--d:2">
+          32 m² chacune, une salle d'eau privative, un coin cuisine et un petit-déjeuner fait maison chaque matin.
+          À deux pas de l'EM Lyon, de Centrale et de l'Institut Paul Bocuse.
+        </p>
+        <div class="rise-search" style="--d:3"><SearchBar client:idle /></div>
+        <p class="hero-meta rise" style="--d:4">
+          <span><strong>Dès {minPrice} €</strong> la nuit, petit-déjeuner inclus</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>Paiement sécurisé · réponse personnelle d'Evelyne</span>
+        </p>
+      </div>
+
+      <div class="hero-art" aria-hidden="false">
+        <div class="motif-spin" aria-hidden="true" set:html={motifSvg} />
+        <figure class="h-main rise" style="--d:1">
+          <Photo src="local:reve-en-soie/reve-en-soie-salon-canape-velours.jpg" alt="Séjour de Rêve en soie, canapé en velours bleu" sizes="(max-width: 900px) 90vw, 560px" eager widths={[560, 900, 1024]} />
+        </figure>
+        <figure class="h-small rise" style="--d:2">
+          <Photo src="local:maison/wisteria-villa-maison-ecully.jpg" alt="Façade de Wisteria Villa, maison d'hôtes à Écully" sizes="260px" eager widths={[320, 520]} />
+        </figure>
+        <figure class="h-tiny rise" style="--d:3">
+          <Photo src="local:reve-en-soie/petit-dejeuner-plateau-lit.jpg" alt="Petit-déjeuner sur plateau" sizes="200px" widths={[260, 420]} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ BANDEAU -->
+  <div class="ribbon" aria-label="Points forts">
+    <div class="ribbon-track">
+      {[0, 1].map(() => (
+        <ul>
+          <li>32 m² par chambre</li><li>Salle d'eau privative</li><li>Coin cuisine équipé</li><li>Petit-déjeuner maison</li>
+          <li>Climatisation</li><li>Wi-Fi gratuit</li><li>Transports à 200 m</li><li>Ménage inclus</li>
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <!-- ============================================================ CHAMBRES -->
+  <section class="section" id="chambres">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Les chambres</p>
+        <h2>Quatre univers, <em>une même douceur</em>.</h2>
+        <p class="lead">Chaque chambre a sa couleur, son caractère, ses matières. Toutes partagent le même soin : literie de qualité, salle d'eau privative avec douche à l'italienne et un séjour où l'on se sent chez soi.</p>
+      </div>
+
+      <div class="rooms">
+        {rooms.map((r, i) => (
+          <a class="room reveal" href={url(`${r.id}/`)} style={`--c:${r.color};--a:${r.accent}`} data-delay={String(i % 2)}>
+            <div class="room-img">
+              <Photo src={r.photos[0]?.src} alt={r.photos[0]?.alt} sizes="(max-width: 760px) 92vw, 600px" widths={[480, 800, 1200]} />
+              <span class="room-price">dès {r.base_price} € / nuit</span>
+            </div>
+            <div class="room-txt">
+              <p class="room-num">0{i + 1}</p>
+              <div>
+                <h3>{r.name}</h3>
+                <p class="room-tag">{r.tagline}</p>
+                <p class="room-facts">{r.size_m2} m² · {r.bed} · {r.max_guests > 2 ? `jusqu'à ${r.max_guests}` : "2"} pers.</p>
+              </div>
+              <span class="room-go" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ LA MAISON -->
+  <section class="section maison" id="maison">
+    <div class="container maison-grid">
+      <div class="maison-photos reveal">
+        <Photo src="local:maison/wisteria-villa-entree-carreaux-ciment.jpg" alt="Entrée de la maison, sol en carreaux de ciment et escalier" class="m1" sizes="(max-width: 900px) 60vw, 380px" widths={[400, 760]} />
+        <Photo src="local:maison/wisteria-villa-maison-ecully.jpg" alt="La maison Wisteria Villa vue depuis la cour pavée" class="m2" sizes="(max-width: 900px) 70vw, 460px" widths={[480, 900]} />
+      </div>
+      <div class="maison-copy reveal" data-delay="1">
+        <p class="eyebrow">La maison</p>
+        <h2>Wisteria, <em>la glycine</em> en anglais.</h2>
+        <p class="lead">Au cœur d'Écully, derrière un vieux mur de pierres et une cour pavée, Wisteria Villa vous accueille dans une maison pleine de caractère.</p>
+        <p>Evelyne y a imaginé quatre chambres d'hôtes pensées comme de vrais petits appartements : assez d'espace pour poser ses valises une semaine, travailler au calme ou partager un dîner improvisé, et la chaleur d'un accueil personnel que l'on ne trouve pas à l'hôtel.</p>
+        <p>Que vous veniez pour un salon à Eurexpo, rendre visite à un étudiant de l'EM Lyon ou de Centrale, ou découvrir Lyon et les Monts d'Or, vous trouverez ici un point de chute paisible, à quelques minutes de la ville.</p>
+        <p class="signature">Evelyne, votre hôte</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PETIT-DÉJEUNER -->
+  <section class="breakfast" id="petit-dejeuner">
+    <div class="container bf-grid">
+      <div class="bf-copy reveal">
+        <p class="eyebrow">Le petit-déjeuner</p>
+        <h2>Chaque matin, <em>fait maison</em> et inclus.</h2>
+        <ul class="bf-list">
+          <li>Thé ou café, jus de fruits local</li>
+          <li>Pain frais, viennoiseries et confitures</li>
+          <li>Gâteaux maison selon la saison</li>
+          <li>Allergies et régimes pris en compte</li>
+        </ul>
+        <dl class="bf-hours">
+          <div><dt>En semaine</dt><dd>{settings.breakfast_weekdays}</dd></div>
+          <div><dt>Le week-end</dt><dd>{settings.breakfast_weekend}</dd></div>
+        </dl>
+      </div>
+      <div class="bf-photos reveal" data-delay="1">
+        <Photo src="local:reve-en-soie/petit-dejeuner-plateau-lit.jpg" alt="Plateau de petit-déjeuner : thé, granola et jus de fruits" class="b1" sizes="(max-width: 900px) 80vw, 520px" widths={[520, 1024]} />
+        <Photo src="local:reve-en-soie/reve-en-soie-cuisine-petit-dejeuner.jpg" alt="Fruits frais et viennoiseries sur le comptoir" class="b2" sizes="(max-width: 900px) 50vw, 300px" widths={[320, 640]} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ INCLUS -->
+  <section class="section included">
+    <div class="container">
+      <div class="section-head center reveal">
+        <p class="eyebrow">Tout est compris</p>
+        <h2>Un prix, <em>sans surprise</em>.</h2>
+      </div>
+      <ul class="inc-grid">
+        {included.map((k, i) => (
+          <li class="reveal" data-delay={String(i % 4)}>
+            <span class="inc-ico" set:html={amenityIcon(k, 28)} />
+            <span>{AMENITIES[k].label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ ACCÈS -->
+  <section class="section access" id="acces">
+    <div class="container access-grid">
+      <div class="reveal">
+        <p class="eyebrow">Accès</p>
+        <h2>Écully, <em>au calme</em>, aux portes de Lyon.</h2>
+        <address class="access-addr">
+          {settings.address.street}<br />{settings.address.postal_code} {settings.address.city}
+        </address>
+        <ul class="nearby">
+          {nearby.map((n) => <li><strong>{n.name}</strong><span>{n.detail}</span></li>)}
+        </ul>
+        <div class="access-cta">
+          <a class="btn btn-ghost" href={settings.google_maps_url} target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+          <a class="link-arrow" href={url("sejourner-a-ecully/")}>Que faire autour ? →</a>
+        </div>
+      </div>
+      <div class="map reveal" data-delay="1">
+        <iframe
+          title="Carte : Wisteria Villa à Écully"
+          loading="lazy"
+          src={`https://www.openstreetmap.org/export/embed.html?bbox=${settings.geo.lng - 0.03}%2C${settings.geo.lat - 0.015}%2C${settings.geo.lng + 0.03}%2C${settings.geo.lat + 0.015}&layer=mapnik&marker=${settings.geo.lat}%2C${settings.geo.lng}`}
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ AVIS -->
+  <section class="quote-band">
+    <div class="container reveal">
+      <p class="eyebrow">Ils ont séjourné ici</p>
+      <blockquote>
+        <p>« Superbe appartement au plein cœur d'Écully… »</p>
+        <footer>Marion, avis Google</footer>
+      </blockquote>
+      <a class="link-arrow" href={settings.google_maps_url} target="_blank" rel="noopener">Lire tous les avis sur Google →</a>
+    </div>
+  </section>
+
+  <!-- ============================================================ FAQ -->
+  <section class="section" id="faq">
+    <div class="container faq-grid">
+      <div class="reveal">
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2>Bon à savoir <em>avant de venir</em>.</h2>
+        <p class="muted">Une autre question ? Appelez Evelyne au <a href={`tel:${settings.phone}`}>{settings.phone_display}</a> ou écrivez à <a href={`mailto:${settings.email}`}>{settings.email}</a>.</p>
+      </div>
+      <div class="faq reveal" data-delay="1">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<span aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------------- Hero */
+  .hero { padding: clamp(32px, 6vw, 80px) 0 clamp(60px, 8vw, 110px); position: relative; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .hero h1 { margin-bottom: 0.35em; }
+  .hero h1 em { color: var(--wisteria-deep); }
+  .hero .lead { margin-bottom: 34px; }
+  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; font-size: 0.88rem; color: var(--ink-3); }
+  .hero-meta strong { color: var(--ink); }
+  .hero-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
+  .rise { animation: rise 1.2s var(--ease) both; animation-delay: calc(var(--d) * 0.12s + 0.1s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  /* Barre de recherche : au-dessus du reste de la page pour que son calendrier ne passe jamais dessous */
+  .rise-search { position: relative; z-index: 40; animation: fade-in 1.2s var(--ease) both; animation-delay: calc(var(--d) * 0.12s + 0.1s); }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  .hero-art { position: relative; aspect-ratio: 0.86; }
+  .hero-art figure { margin: 0; position: absolute; overflow: hidden; border-radius: 999px 999px 24px 24px; box-shadow: var(--shadow-lg); }
+  .hero-art :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .h-main { inset: 0 8% 10% 12%; }
+  .h-small { width: 42%; aspect-ratio: 0.8; left: -4%; bottom: -2%; border-radius: 24px !important; border: 6px solid var(--paper); }
+  .h-tiny { width: 32%; aspect-ratio: 1; right: -2%; top: 12%; border-radius: 50% !important; border: 6px solid var(--paper); }
+  .motif-spin { position: absolute; width: 46%; right: -10%; bottom: -8%; color: var(--ink); opacity: 0.95; animation: spin-slow 80s linear infinite; z-index: 0; }
+  .motif-spin :global(svg) { width: 100%; height: auto; }
+  .h-main, .h-small, .h-tiny { z-index: 1; }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+  /* ---------------- Bandeau défilant */
+  .ribbon { overflow: hidden; border-block: 1px solid var(--line); background: var(--card); padding: 18px 0; }
+  .ribbon-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+  .ribbon ul { display: flex; list-style: none; margin: 0; padding: 0; }
+  .ribbon li { font-family: var(--serif); font-size: 1.25rem; font-style: italic; white-space: nowrap; padding: 0 28px; display: flex; align-items: center; gap: 56px; }
+  .ribbon li::after { content: "✿"; font-style: normal; color: var(--wisteria); font-size: 0.9rem; margin-left: 28px; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ---------------- Chambres */
+  .section-head { max-width: 720px; margin-bottom: clamp(40px, 6vw, 72px); }
+  .section-head.center { margin-inline: auto; text-align: center; }
+  .section-head.center .eyebrow { justify-content: center; }
+  .rooms { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 56px) clamp(20px, 3vw, 40px); }
+  .room { text-decoration: none; display: block; }
+  .room:nth-child(even) { margin-top: clamp(0px, 8vw, 110px); }
+  .room-img { position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 4 / 4.6; background: var(--c); }
+  .room-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 0.6s; }
+  .room:hover .room-img :global(img) { transform: scale(1.05); opacity: 0.92; }
+  .room-price { position: absolute; left: 16px; bottom: 16px; background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(6px); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+  .room-txt { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: start; padding: 20px 4px 0; border-top: 2px solid var(--c); margin-top: 18px; }
+  .room-num { font-family: var(--serif); font-size: 0.95rem; color: var(--c); margin: 6px 0 0; }
+  .room h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); margin: 0 0 6px; }
+  .room-tag { margin: 0 0 4px; color: var(--ink-2); }
+  .room-facts { font-size: 0.85rem; color: var(--ink-3); margin: 0; }
+  .room-go { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; transition: all 0.4s var(--ease); }
+  .room:hover .room-go { background: var(--c); color: #fff; border-color: var(--c); transform: rotate(-45deg); }
+
+  /* ---------------- Maison */
+  .maison { background: var(--paper-2); }
+  .maison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 100px); align-items: center; }
+  .maison-photos { position: relative; aspect-ratio: 1 / 1.1; }
+  .maison-photos :global(img) { position: absolute; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+  .maison-photos :global(.m1) { width: 56%; height: 82%; left: 0; top: 0; }
+  .maison-photos :global(.m2) { width: 62%; height: 58%; right: 0; bottom: 0; border: 8px solid var(--paper-2); }
+  .maison h2 em { color: var(--wisteria-deep); }
+  .signature { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--wisteria-deep); margin-top: 1.5rem; }
+
+  /* ---------------- Petit-déjeuner */
+  .breakfast { background: var(--ink); color: #eef0f7; padding-block: clamp(80px, 11vw, 150px); overflow: hidden; }
+  .breakfast .eyebrow { color: var(--wisteria); }
+  .breakfast h2 { color: #fff; }
+  .breakfast h2 em { color: var(--wisteria); }
+  .bf-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(40px, 6vw, 100px); align-items: center; }
+  .bf-list { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 14px; font-size: 1.08rem; }
+  .bf-list li { display: flex; gap: 14px; align-items: baseline; }
+  .bf-list li::before { content: "✿"; color: var(--wisteria); font-size: 0.85rem; }
+  .bf-hours { display: flex; gap: 40px; margin: 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+  .bf-hours dt { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(238, 240, 247, 0.6); }
+  .bf-hours dd { margin: 4px 0 0; font-family: var(--serif); font-size: 1.5rem; }
+  .bf-photos { position: relative; aspect-ratio: 1.1; }
+  .bf-photos :global(img) { position: absolute; object-fit: cover; border-radius: var(--radius); }
+  .bf-photos :global(.b1) { width: 78%; height: 78%; right: 0; top: 0; border-radius: 300px 300px var(--radius) var(--radius); }
+  .bf-photos :global(.b2) { width: 44%; height: 46%; left: 0; bottom: 0; border: 8px solid var(--ink); }
+
+  /* ---------------- Inclus */
+  .inc-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .inc-grid li { display: grid; gap: 16px; padding: 30px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 0.98rem; transition: background 0.3s; }
+  .inc-grid li:hover { background: var(--card); }
+  .inc-ico { color: var(--wisteria-deep); }
+
+  /* ---------------- Accès */
+  .access { padding-top: 0; }
+  .access-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(36px, 5vw, 80px); align-items: stretch; }
+  .access h2 em { color: var(--wisteria-deep); }
+  .access-addr { font-style: normal; font-family: var(--serif); font-size: 1.3rem; margin: 10px 0 26px; }
+  .nearby { list-style: none; padding: 0; margin: 0 0 30px; }
+  .nearby li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .nearby li span { color: var(--ink-3); font-size: 0.92rem; text-align: right; }
+  .nearby strong { font-weight: 550; }
+  .access-cta { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .map { border-radius: var(--radius); overflow: hidden; min-height: 420px; box-shadow: var(--shadow); background: var(--paper-2); }
+  .map iframe { width: 100%; height: 100%; min-height: 420px; border: 0; filter: saturate(0.6) contrast(1.02); }
+
+  /* ---------------- Citation */
+  .quote-band { background: var(--wisteria-soft); padding: clamp(70px, 9vw, 120px) 0; text-align: center; }
+  .quote-band .eyebrow { justify-content: center; }
+  blockquote { margin: 0 auto 28px; max-width: 900px; }
+  blockquote p { font-family: var(--serif); font-style: italic; font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.12; font-weight: 300; margin-bottom: 18px; }
+  blockquote footer { font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--wisteria-deep); }
+
+  /* ---------------- FAQ */
+  .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(36px, 6vw, 100px); }
+  .faq-grid h2 em { color: var(--wisteria-deep); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 22px 0; font-family: var(--serif); font-size: 1.25rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary span { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1px solid var(--line-strong); position: relative; transition: transform 0.4s var(--ease), background 0.3s; }
+  .faq summary span::before, .faq summary span::after { content: ""; position: absolute; left: 8px; right: 8px; top: 13px; height: 1px; background: var(--ink); }
+  .faq summary span::after { transform: rotate(90deg); transition: transform 0.4s var(--ease); }
+  .faq details[open] summary span { background: var(--ink); }
+  .faq details[open] summary span::before, .faq details[open] summary span::after { background: #fff; }
+  .faq details[open] summary span::after { transform: rotate(0); }
+  .faq details p { color: var(--ink-2); padding-right: 48px; margin: 0 0 24px; }
+
+  /* ---------------- Responsive */
+  @media (max-width: 980px) {
+    .hero-grid, .maison-grid, .bf-grid, .access-grid, .faq-grid { grid-template-columns: 1fr; }
+    .hero-art { max-width: 520px; width: 100%; margin: 0 auto; }
+    .inc-grid { grid-template-columns: repeat(2, 1fr); }
+    .maison-photos, .bf-photos { max-width: 560px; width: 100%; margin: 0 auto; }
+    .bf-photos { order: -1; }
+  }
+  @media (max-width: 760px) {
+    .rooms { grid-template-columns: 1fr; }
+    .room:nth-child(even) { margin-top: 0; }
+    .room-img { aspect-ratio: 4 / 3.6; }
+    .bf-hours { gap: 24px; }
+  }
+  @media (max-width: 480px) {
+    .inc-grid { grid-template-columns: 1fr; }
+    .inc-grid li { grid-template-columns: 28px 1fr; align-items: center; padding: 18px 16px; }
+    .faq details p { padding-right: 0; }
+    .hero-meta .dot { display: none; }
+  }
+</style>
