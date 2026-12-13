@@ -315,3 +315,59 @@ textarea.ad-input { resize: vertical; line-height: 1.5; }
   .ad-page-head .ad-toolbar { width: 100%; }
   .ad-page-head .ad-toolbar .btn { width: auto; }
 }
+
+/* ================================================================== Clients */
+.ad-muted { color: var(--ink-3); }
+.ad-guest-link { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--wisteria-soft); color: var(--wisteria-deep); text-decoration: none; }
+.ad-guest-link span:nth-child(2) { flex: 1; min-width: 0; }
+.ad-guest-link strong { display: block; color: var(--ink); }
+.ad-guest-link small { display: block; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-guest-notes { margin: 18px 0; padding: 14px 16px; border-radius: 12px; background: var(--paper); }
+.ad-guest-notes h3 { font-family: var(--sans); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+.ad-guest-notes p { margin: 0 0 12px; white-space: pre-line; font-size: 0.92rem; }
+.ad-guest-notes p:last-child { margin-bottom: 0; }
+.ad-detail h3.ad-mt { font-size: 1.1rem; margin-bottom: 8px; }
+.ad-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ad-history a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; }
+.ad-history a:hover { background: var(--paper); }
+.ad-history a > span:first-of-type:not(.ad-dot), .ad-history a > span:nth-of-type(2) { flex: 1; }
+.ad-history small { display: block; color: var(--ink-3); font-size: 0.8rem; }
+
+/* ================================================================== Factures */
+.ad-inv-lines { display: grid; gap: 8px; }
+.ad-inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px 104px 92px 36px; gap: 8px; align-items: center; }
+.ad-inv-line .num { text-align: right; font-size: 0.9rem; }
+.ad-inv-total { text-align: right; font-size: 1.05rem; margin: 6px 0 0; }
+@media (max-width: 640px) {
+  .ad-inv-line { grid-template-columns: 1fr 1fr 1fr 36px; }
+  .ad-inv-line textarea { grid-column: 1 / -1; }
+}
+
+.inv-doc { background: #fff; color: #111; border: 1px solid var(--line); border-radius: 6px; padding: 36px 34px; margin-top: 12px; font-size: 0.86rem; line-height: 1.5; }
+.inv-head { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.inv-head p { margin: 0; }
+.inv-brand { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); margin-bottom: 6px !important; }
+.inv-meta { text-align: right; }
+.inv-meta h1 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing: 0.02em; }
+.inv-client { margin: 0 0 28px auto; width: min(280px, 100%); padding: 12px 14px; border: 1px solid #ddd; border-radius: 6px; }
+.inv-client small { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #666; margin-bottom: 4px; }
+.inv-client p { margin: 0; white-space: pre-line; }
+.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+.inv-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #555; border-bottom: 1.5px solid #111; padding: 8px 6px; }
+.inv-table td { padding: 10px 6px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+.inv-table .num { text-align: right; white-space: nowrap; }
+.inv-table tfoot td { border-bottom: 0; border-top: 1.5px solid #111; font-weight: 700; font-size: 1rem; }
+.inv-notes { margin: 0 0 18px; }
+.inv-foot { border-top: 1px solid #e3e3e3; padding-top: 12px; color: #555; font-size: 0.78rem; }
+.inv-foot p { margin: 0 0 4px; }
+
+/* Impression : seule la copie .inv-print (placée directement dans <body>) est imprimée, en A4 */
+.inv-print { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body > *:not(.inv-print) { display: none !important; }
+  body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+  .inv-print { display: block; }
+  .inv-print .inv-doc { border: 0; border-radius: 0; padding: 0; margin: 0; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

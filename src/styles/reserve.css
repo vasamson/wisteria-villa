@@ -56,3 +56,10 @@
   .rf-room img { width: 84px; height: 72px; }
   .rf-panel { padding: 18px 14px; }
 }
+
+/* Choix du couchage (ex. Souffle de songe : un grand lit ou deux lits séparés) */
+.rf-beds { border: 0; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.rf-beds legend { font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.rf-bed { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line, #d9d6e3); border-radius: 10px; cursor: pointer; }
+.rf-bed.is-on { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+.rf-bed input { accent-color: var(--ink, #001b3f); }

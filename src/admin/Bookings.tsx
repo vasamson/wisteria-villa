@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
-import { useAdmin, ACTIVE, fr, go, roomOf, SOURCE_LABEL, STATUS_LABEL } from "./store";
+import { useAdmin, ACTIVE, fr, go, guestOf, roomOf, staysOf, SOURCE_LABEL, STATUS_LABEL } from "./store";
+import { draftFromBooking, InvoiceEditor } from "./Invoices";
 import { Badge, Drawer, Empty, Field, Icon, statusTone } from "./ui";
 import { admin } from "../lib/api";
 import { DEMO, url } from "../lib/config";
@@ -95,6 +96,7 @@ function BookingDetail({ b }: { b: Booking }) {
   const n = nightsBetween(b.check_in, b.check_out).length;
   const [editing, setEditing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [invoicing, setInvoicing] = useState(false);
   const [note, setNote] = useState(b.note || "");
   const msgs = state.messages.filter((m) => m.booking_id === b.id);
   const guestUrl = b.access_token ? `${location.origin}${url(`ma-reservation/?ref=${b.ref}&t=${b.access_token}`)}` : "";
@@ -107,6 +109,11 @@ function BookingDetail({ b }: { b: Booking }) {
   const [busy, setBusy] = useState(false);
 
   if (editing) return <BookingForm initial={b} onDone={() => setEditing(false)} />;
+  if (invoicing) return <InvoiceEditor draft={draftFromBooking(state, b)} onDone={(inv) => { setInvoicing(false); if (inv) go(`invoices/${inv.id}`); }} />;
+
+  const guest = guestOf(state, b.guest_id);
+  const visits = guest ? staysOf(state, guest.id).filter((x) => x.status === "confirmed").length : 0;
+  const invoice = state.invoices.find((i) => i.booking_id === b.id && i.kind === "invoice" && !state.invoices.some((c) => c.credit_of === i.id));
 
   async function doCancel() {
     setBusy(true);
@@ -132,9 +139,18 @@ function BookingDetail({ b }: { b: Booking }) {
         <div><small>Départ</small><strong>{fr(b.check_out, { weekday: "short", day: "numeric", month: "long" })}</strong></div>
       </div>
 
+      {guest && (
+        <a class="ad-guest-link" href={`#guests/${guest.id}`}>
+          <Icon name="user" size={18} />
+          <span><strong>{guest.name}</strong><small>{visits > 1 ? `Déjà venu·e : ${visits} séjours` : "Premier séjour"}{guest.preferences ? ` · ${guest.preferences}` : ""}</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+
       <dl class="ad-dl">
         <div><dt>Chambre</dt><dd><span class="ad-dot" style={{ background: r?.color }} /> {r?.name}</dd></div>
         {b.status !== "blocked" && <div><dt>Voyageurs</dt><dd>{b.adults} adulte(s){b.children ? `, ${b.children} enfant(s)` : ""}{b.babies ? `, ${b.babies} bébé(s)` : ""}</dd></div>}
+        {b.bed_choice && <div><dt>Couchage</dt><dd><strong>{b.bed_choice}</strong></dd></div>}
         {b.email && <div><dt>E-mail</dt><dd><a href={`mailto:${b.email}`}>{b.email}</a></dd></div>}
         {b.phone && <div><dt>Téléphone</dt><dd><a href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a></dd></div>}
         {b.status !== "blocked" && <div><dt>Montant</dt><dd>{euro(Number(b.amount_total))}{Number(b.amount_paid) > 0 && <> · payé {euro(Number(b.amount_paid))}</>}{Number(b.amount_refunded) > 0 && <> · remboursé {euro(Number(b.amount_refunded))}</>}</dd></div>}
@@ -153,6 +169,9 @@ function BookingDetail({ b }: { b: Booking }) {
           <button type="button" class="btn" onClick={() => go(`messages/${b.id}`)}><Icon name="chat" size={16} /> Messagerie{msgs.length ? ` (${msgs.length})` : ""}</button>
         )}
         <button type="button" class="btn btn-ghost" onClick={() => setEditing(true)}>Modifier</button>
+        {b.status !== "blocked" && b.status !== "pending" && (invoice
+          ? <a class="btn btn-ghost" href={`#invoices/${invoice.id}`}><Icon name="doc" size={16} /> Facture n° {invoice.number}</a>
+          : <button type="button" class="btn btn-ghost" onClick={() => setInvoicing(true)}><Icon name="doc" size={16} /> Établir la facture</button>)}
         {guestUrl && (
           <button type="button" class="btn btn-ghost" onClick={() => { navigator.clipboard?.writeText(guestUrl); toast("Lien voyageur copié"); }}><Icon name="copy" size={16} /> Lien voyageur</button>
         )}
@@ -234,6 +253,17 @@ export function BookingForm({ initial, onDone }: { initial: Partial<Booking>; on
         <Field label="Arrivée"><input class="ad-input" type="date" required value={f.check_in} onChange={set("check_in")} /></Field>
         <Field label="Départ"><input class="ad-input" type="date" required min={f.check_in} value={f.check_out} onChange={set("check_out")} /></Field>
       </div>
+      {!blocked && !f.id && state.guests.length > 0 && (
+        <Field label="Client déjà venu ? (facultatif)" hint="Remplit automatiquement ses coordonnées.">
+          <select class="ad-input" value={f.guest_id || ""} onChange={(e) => {
+            const g = state.guests.find((x) => x.id === (e.target as HTMLSelectElement).value);
+            setF(g ? { ...f, guest_id: g.id, guest_name: g.name, email: g.email, phone: g.phone } : { ...f, guest_id: null });
+          }}>
+            <option value="">Nouveau client</option>
+            {state.guests.slice().sort((a, b) => a.name.localeCompare(b.name)).map((g) => <option value={g.id}>{g.name}{g.email ? ` (${g.email})` : ""}</option>)}
+          </select>
+        </Field>
+      )}
       <Field label={blocked ? "Motif (visible uniquement par vous)" : "Nom du voyageur"}>
         <input class="ad-input" required value={f.guest_name} onInput={set("guest_name")} placeholder={blocked ? "Travaux, usage personnel…" : ""} />
       </Field>
@@ -248,6 +278,14 @@ export function BookingForm({ initial, onDone }: { initial: Partial<Booking>; on
             <Field label="Enfants"><input class="ad-input" type="number" min="0" value={f.children} onInput={set("children", true)} /></Field>
             <Field label="Bébés"><input class="ad-input" type="number" min="0" max="1" value={f.babies} onInput={set("babies", true)} /></Field>
           </div>
+          {(room?.bed_options?.length ?? 0) > 0 && (
+            <Field label="Couchage">
+              <select class="ad-input" value={f.bed_choice || ""} onChange={set("bed_choice")}>
+                <option value="">Non précisé</option>
+                {room!.bed_options!.map((o) => <option value={o}>{o}</option>)}
+              </select>
+            </Field>
+          )}
           <Field label="Montant total (€)" hint={auto ? `Calcul automatique : ${euro(auto.total)} (${auto.nights} nuit(s), taxe de séjour comprise)` : undefined}>
             <input class="ad-input" type="number" min="0" step="0.01" placeholder={auto ? String(auto.total) : ""} value={f.amount_total ?? ""}
               onInput={(e) => { const v = (e.target as HTMLInputElement).value; setF({ ...f, amount_total: v === "" ? undefined : Number(v) } as any); }} />

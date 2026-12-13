@@ -1,7 +1,7 @@
 import { createContext } from "preact";
 import { useCallback, useContext, useEffect, useState } from "preact/hooks";
 import { admin } from "../lib/api";
-import type { Booking, DayRate, Feed, Message, Room, Settings } from "../lib/types";
+import type { Booking, DayRate, Feed, Guest, Invoice, Message, Room, Settings } from "../lib/types";
 
 export interface AdminState {
   rooms: Room[];
@@ -10,6 +10,8 @@ export interface AdminState {
   rates: Record<string, Record<string, DayRate>>;
   settings: Settings;
   feeds: Feed[];
+  guests: Guest[];
+  invoices: Invoice[];
 }
 
 interface Ctx {
@@ -27,10 +29,10 @@ export function useAdminLoader() {
   const [error, setError] = useState("");
   const reload = useCallback(async () => {
     try {
-      const [rooms, bookings, messages, rates, settings, feeds] = await Promise.all([
-        admin.rooms(), admin.bookings(), admin.messages(), admin.rates(), admin.settings(), admin.feeds(),
+      const [rooms, bookings, messages, rates, settings, feeds, guests, invoices] = await Promise.all([
+        admin.rooms(), admin.bookings(), admin.messages(), admin.rates(), admin.settings(), admin.feeds(), admin.guests(), admin.invoices(),
       ]);
-      setState({ rooms, bookings, messages, rates, settings, feeds });
+      setState({ rooms, bookings, messages, rates, settings, feeds, guests, invoices });
     } catch (e) {
       setError((e as Error).message);
     }
@@ -72,6 +74,11 @@ export const SOURCE_LABEL: Record<string, string> = {
   booking: "Booking.com",
   airbnb: "Airbnb",
 };
+
+/** Réservations d'un client (hors annulées), de la plus récente à la plus ancienne. */
+export const staysOf = (s: AdminState, guestId: string) =>
+  s.bookings.filter((b) => b.guest_id === guestId && b.status !== "blocked").sort((a, b) => b.check_in.localeCompare(a.check_in));
+export const guestOf = (s: AdminState, id?: string | null) => (id ? s.guests.find((g) => g.id === id) : undefined);
 
 export function go(hash: string) {
   location.hash = hash;

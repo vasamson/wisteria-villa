@@ -99,6 +99,7 @@ export default function GuestSpace({ covers, address, mapsUrl, phone, phoneDispl
               <div><dt>Arrivée</dt><dd>{fr(b.check_in)}<small>{checkin}</small></dd></div>
               <div><dt>Départ</dt><dd>{fr(b.check_out)}<small>{checkout}</small></dd></div>
               <div><dt>Séjour</dt><dd>{nights} nuit{nights > 1 ? "s" : ""} · {b.adults + b.children} voyageur{b.adults + b.children > 1 ? "s" : ""}{b.babies ? ` + ${b.babies} bébé` : ""}</dd></div>
+              {b.bed_choice && <div><dt>Couchage</dt><dd>{b.bed_choice}</dd></div>}
               <div><dt>Montant</dt><dd>{euro(Number(b.amount_paid || b.amount_total))}{Number(b.amount_refunded) > 0 && <small>Remboursé : {euro(Number(b.amount_refunded))}</small>}</dd></div>
             </dl>
             <div class="gs-address">

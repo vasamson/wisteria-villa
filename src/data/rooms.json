@@ -17,23 +17,79 @@
     "extra_adult": 30,
     "extra_child": 15,
     "min_nights": 1,
-    "amenities": ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "tv", "coffee", "kettle", "hairdryer", "towels", "cleaning", "crib"],
+    "amenities": [
+      "breakfast",
+      "private_bathroom",
+      "kitchenette",
+      "wifi",
+      "ac",
+      "tv",
+      "coffee",
+      "kettle",
+      "hairdryer",
+      "towels",
+      "cleaning",
+      "crib"
+    ],
     "photos": [
-      { "src": "local:reve-en-soie/reve-en-soie-chambre-hote-ecully.jpg", "alt": "Chambre Rêve en soie : lit double 160 et tête de lit bleu nuit, chambre d'hôtes à Ecully" },
-      { "src": "local:reve-en-soie/reve-en-soie-salon-canape-velours.jpg", "alt": "Séjour avec canapé en velours bleu et table basse blanche" },
-      { "src": "local:reve-en-soie/reve-en-soie-lit-160-tete-de-lit-bleu-nuit.jpg", "alt": "Lit 160 × 200 et plateau de petit-déjeuner" },
-      { "src": "local:reve-en-soie/reve-en-soie-sejour-kitchenette.jpg", "alt": "Séjour ouvert sur le coin cuisine équipé" },
-      { "src": "local:reve-en-soie/reve-en-soie-verriere-chambre.jpg", "alt": "Verrière d'atelier entre la chambre et le séjour" },
-      { "src": "local:reve-en-soie/petit-dejeuner-plateau-lit.jpg", "alt": "Petit-déjeuner servi sur un plateau en bois d'olivier" },
-      { "src": "local:reve-en-soie/reve-en-soie-coin-salon-fleurs.jpg", "alt": "Coin salon, bouquet de fleurs et viennoiseries" },
-      { "src": "local:reve-en-soie/reve-en-soie-cuisine-petit-dejeuner.jpg", "alt": "Petit-déjeuner sur le comptoir de la cuisine" },
-      { "src": "local:reve-en-soie/reve-en-soie-cuisine-robinet-laiton.jpg", "alt": "Crédence en marbre et robinet en laiton" },
-      { "src": "local:reve-en-soie/petit-dejeuner-the-granola.jpg", "alt": "Thé, granola maison et jus de fruits" },
-      { "src": "local:reve-en-soie/reve-en-soie-tabouret-velours-bleu.jpg", "alt": "Tabouret de bar en velours bleu" },
-      { "src": "local:reve-en-soie/reve-en-soie-salle-eau-marbre.jpg", "alt": "Salle d'eau privative en marbre blanc et bleu nuit" },
-      { "src": "local:reve-en-soie/reve-en-soie-vasque-miroir-lumineux.jpg", "alt": "Vasque et miroir lumineux" },
-      { "src": "local:reve-en-soie/reve-en-soie-salle-eau-privative.jpg", "alt": "Salle d'eau privative avec sèche-serviettes" }
-    ]
+      {
+        "src": "local:reve-en-soie/reve-en-soie-chambre-hote-ecully.jpg",
+        "alt": "Chambre Rêve en soie : lit double 160 et tête de lit bleu nuit, chambre d'hôtes à Ecully"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-salon-canape-velours.jpg",
+        "alt": "Séjour avec canapé en velours bleu et table basse blanche"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-lit-160-tete-de-lit-bleu-nuit.jpg",
+        "alt": "Lit 160 × 200 et plateau de petit-déjeuner"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-sejour-kitchenette.jpg",
+        "alt": "Séjour ouvert sur le coin cuisine équipé"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-verriere-chambre.jpg",
+        "alt": "Verrière d'atelier entre la chambre et le séjour"
+      },
+      {
+        "src": "local:reve-en-soie/petit-dejeuner-plateau-lit.jpg",
+        "alt": "Petit-déjeuner servi sur un plateau en bois d'olivier"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-coin-salon-fleurs.jpg",
+        "alt": "Coin salon, bouquet de fleurs et viennoiseries"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-cuisine-petit-dejeuner.jpg",
+        "alt": "Petit-déjeuner sur le comptoir de la cuisine"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-cuisine-robinet-laiton.jpg",
+        "alt": "Crédence en marbre et robinet en laiton"
+      },
+      {
+        "src": "local:reve-en-soie/petit-dejeuner-the-granola.jpg",
+        "alt": "Thé, granola maison et jus de fruits"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-tabouret-velours-bleu.jpg",
+        "alt": "Tabouret de bar en velours bleu"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-salle-eau-marbre.jpg",
+        "alt": "Salle d'eau privative en marbre blanc et bleu nuit"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-vasque-miroir-lumineux.jpg",
+        "alt": "Vasque et miroir lumineux"
+      },
+      {
+        "src": "local:reve-en-soie/reve-en-soie-salle-eau-privative.jpg",
+        "alt": "Salle d'eau privative avec sèche-serviettes"
+      }
+    ],
+    "bed_options": []
   },
   {
     "id": "nuit-enchantee",
@@ -43,25 +99,57 @@
     "color": "#5b3a6e",
     "accent": "#c9a7d8",
     "tagline": "Mauve, violine et bois blond : un univers poétique",
-    "short_description": "Un univers poétique et enveloppant aux teintes mauves et violines, réchauffé par le bois. Jusqu'à 4 voyageurs grâce au canapé du séjour.",
-    "description": "Un univers poétique et enveloppant, où les teintes mauves et violines se marient à la chaleur du bois. Un grand papier peint végétal donne le ton dès l'entrée, entre forêt de rêve et douceur des soirs d'été.\n\nLa chambre accueille un lit de 160 × 200. Le séjour, avec son canapé et sa table haute, s'ouvre sur un coin cuisine équipé : idéal pour une famille ou des amis, Nuit Enchantée peut recevoir jusqu'à 4 personnes.\n\nSalle d'eau privative avec douche à l'italienne en marbre, vasque en céramique et miroir lumineux.",
+    "short_description": "Un univers poétique et enveloppant aux teintes mauves et violines, réchauffé par le bois. Jusqu'à 4 voyageurs grâce au canapé-lit 140 × 200 du séjour.",
+    "description": "Un univers poétique et enveloppant, où les teintes mauves et violines se marient à la chaleur du bois. Un grand papier peint végétal donne le ton dès l'entrée, entre forêt de rêve et douceur des soirs d'été.\n\nLa chambre accueille un lit de 160 × 200. Le séjour, avec son canapé-lit de 140 × 200 et sa table haute, s'ouvre sur un coin cuisine équipé : idéal pour une famille ou des amis, Nuit Enchantée peut recevoir jusqu'à 4 personnes.\n\nSalle d'eau privative avec douche à l'italienne en marbre, vasque en céramique et miroir lumineux.",
     "size_m2": 32,
-    "bed": "Lit 160 × 200 + canapé",
+    "bed": "Lit 160 × 200 + canapé-lit 140 × 200",
     "base_guests": 2,
     "max_guests": 4,
     "base_price": 120,
     "extra_adult": 30,
     "extra_child": 15,
     "min_nights": 1,
-    "amenities": ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "tv", "coffee", "kettle", "hairdryer", "towels", "cleaning", "crib"],
+    "amenities": [
+      "breakfast",
+      "private_bathroom",
+      "kitchenette",
+      "wifi",
+      "ac",
+      "tv",
+      "coffee",
+      "kettle",
+      "hairdryer",
+      "towels",
+      "cleaning",
+      "crib"
+    ],
     "photos": [
-      { "src": "local:nuit-enchantee/nuit-enchantee-chambre-hote-ecully.jpeg", "alt": "Chambre Nuit Enchantée : lit double et mur violine, chambre d'hôtes à Ecully" },
-      { "src": "local:nuit-enchantee/nuit-enchantee-salon-canape.jpeg", "alt": "Séjour avec canapé blanc et table basse en bois" },
-      { "src": "local:nuit-enchantee/nuit-enchantee-papier-peint-mauve.jpeg", "alt": "Papier peint végétal mauve et coin salon" },
-      { "src": "local:nuit-enchantee/nuit-enchantee-douche-italienne.jpeg", "alt": "Douche à l'italienne en marbre" },
-      { "src": "local:nuit-enchantee/nuit-enchantee-vasque-miroir.jpeg", "alt": "Vasque en céramique et miroir lumineux" },
-      { "src": "local:nuit-enchantee/nuit-enchantee-wc.jpeg", "alt": "Toilettes privatives" }
-    ]
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-chambre-hote-ecully.jpeg",
+        "alt": "Chambre Nuit Enchantée : lit double et mur violine, chambre d'hôtes à Ecully"
+      },
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-salon-canape.jpeg",
+        "alt": "Séjour avec canapé blanc et table basse en bois"
+      },
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-papier-peint-mauve.jpeg",
+        "alt": "Papier peint végétal mauve et coin salon"
+      },
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-douche-italienne.jpeg",
+        "alt": "Douche à l'italienne en marbre"
+      },
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-vasque-miroir.jpeg",
+        "alt": "Vasque en céramique et miroir lumineux"
+      },
+      {
+        "src": "local:nuit-enchantee/nuit-enchantee-wc.jpeg",
+        "alt": "Toilettes privatives"
+      }
+    ],
+    "bed_options": []
   },
   {
     "id": "souffle-de-songe",
@@ -72,7 +160,7 @@
     "accent": "#a9c2a4",
     "tagline": "Vert profond et bois clair : un cocon naturel",
     "short_description": "Un cocon naturel et raffiné où le vert profond dialogue avec le bois clair. Grand lit 180 permutable en deux lits simples.",
-    "description": "Un cocon naturel et raffiné où le vert profond dialogue avec des touches de bois clair. Claustras en bois, suspensions en rotin et feuillages d'eucalyptus composent une atmosphère apaisante.\n\nLe lit de 180 × 200 se sépare en deux lits de 90 sur simple demande : parfait pour un couple comme pour deux collègues en déplacement. Le séjour dispose d'un canapé, d'une table haute et d'une cuisine équipée.\n\nSalle d'eau privative avec douche à l'italienne, vasque en pierre et miroir lumineux.",
+    "description": "Un cocon naturel et raffiné où le vert profond dialogue avec des touches de bois clair. Claustras en bois, suspensions en rotin et feuillages d'eucalyptus composent une atmosphère apaisante.\n\nLe lit de 180 × 200 se sépare en deux lits de 90 : vous choisissez la configuration au moment de réserver : parfait pour un couple comme pour deux collègues en déplacement. Le séjour dispose d'un canapé, d'une table haute et d'une cuisine équipée.\n\nSalle d'eau privative avec douche à l'italienne, vasque en pierre et miroir lumineux.",
     "size_m2": 32,
     "bed": "Lit 180 × 200 ou 2 lits 90",
     "base_guests": 2,
@@ -81,14 +169,50 @@
     "extra_adult": 30,
     "extra_child": 15,
     "min_nights": 1,
-    "amenities": ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "tv", "coffee", "kettle", "hairdryer", "towels", "cleaning", "twin", "crib"],
+    "amenities": [
+      "breakfast",
+      "private_bathroom",
+      "kitchenette",
+      "wifi",
+      "ac",
+      "tv",
+      "coffee",
+      "kettle",
+      "hairdryer",
+      "towels",
+      "cleaning",
+      "twin",
+      "crib"
+    ],
     "photos": [
-      { "src": "local:souffle-de-songe/souffle-de-songe-chambre-hote-ecully.jpeg", "alt": "Chambre Souffle de songe : grand lit et claustra en bois, chambre d'hôtes à Ecully" },
-      { "src": "local:souffle-de-songe/souffle-de-songe-chambre-salon.jpeg", "alt": "Chambre et coin salon avec papier peint eucalyptus" },
-      { "src": "local:souffle-de-songe/souffle-de-songe-lits-jumeaux.jpeg", "alt": "Configuration en deux lits simples de 90" },
-      { "src": "local:souffle-de-songe/souffle-de-songe-kitchenette.jpeg", "alt": "Cuisine équipée et table haute" },
-      { "src": "local:souffle-de-songe/souffle-de-songe-salle-eau.jpeg", "alt": "Salle d'eau privative vert profond et marbre" },
-      { "src": "local:souffle-de-songe/souffle-de-songe-douche.jpeg", "alt": "Douche à l'italienne et vasque en pierre" }
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-chambre-hote-ecully.jpeg",
+        "alt": "Chambre Souffle de songe : grand lit et claustra en bois, chambre d'hôtes à Ecully"
+      },
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-chambre-salon.jpeg",
+        "alt": "Chambre et coin salon avec papier peint eucalyptus"
+      },
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-lits-jumeaux.jpeg",
+        "alt": "Configuration en deux lits simples de 90"
+      },
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-kitchenette.jpeg",
+        "alt": "Cuisine équipée et table haute"
+      },
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-salle-eau.jpeg",
+        "alt": "Salle d'eau privative vert profond et marbre"
+      },
+      {
+        "src": "local:souffle-de-songe/souffle-de-songe-douche.jpeg",
+        "alt": "Douche à l'italienne et vasque en pierre"
+      }
+    ],
+    "bed_options": [
+      "Un grand lit 180 × 200",
+      "Deux lits séparés 90 × 200"
     ]
   },
   {
@@ -100,22 +224,51 @@
     "accent": "#e6c2bb",
     "tagline": "Vert sauge et rose poudré : la douceur",
     "short_description": "Un cocon délicat où le vert sauge rencontre le rose poudré. Porte de grange ancienne, séjour lumineux, jusqu'à 4 voyageurs.",
-    "description": "Un cocon délicat et chaleureux où le vert sauge rencontre la douceur du rose poudré. Une ancienne porte de grange coulissante, un parquet chaleureux et une grande fresque florale donnent à Clair de Lune son caractère.\n\nLa chambre accueille un lit de 160 × 200. Le séjour, lumineux, réunit un canapé, une grande table en bois massif et une cuisine vert sauge entièrement équipée. Jusqu'à 4 personnes peuvent y séjourner.\n\nSalle d'eau privative avec douche à l'italienne, vasque en pierre et miroir lumineux.",
+    "description": "Un cocon délicat et chaleureux où le vert sauge rencontre la douceur du rose poudré. Une ancienne porte de grange coulissante, un parquet chaleureux et une grande fresque florale donnent à Clair de Lune son caractère.\n\nLa chambre accueille un lit de 160 × 200. Le séjour, lumineux, réunit un canapé-lit de 140 × 200, une grande table en bois massif et une cuisine vert sauge entièrement équipée. Jusqu'à 4 personnes peuvent y séjourner.\n\nSalle d'eau privative avec douche à l'italienne, vasque en pierre et miroir lumineux.",
     "size_m2": 32,
-    "bed": "Lit 160 × 200 + canapé",
+    "bed": "Lit 160 × 200 + canapé-lit 140 × 200",
     "base_guests": 2,
     "max_guests": 4,
     "base_price": 120,
     "extra_adult": 30,
     "extra_child": 15,
     "min_nights": 1,
-    "amenities": ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "tv", "coffee", "kettle", "hairdryer", "towels", "cleaning", "crib"],
+    "amenities": [
+      "breakfast",
+      "private_bathroom",
+      "kitchenette",
+      "wifi",
+      "ac",
+      "tv",
+      "coffee",
+      "kettle",
+      "hairdryer",
+      "towels",
+      "cleaning",
+      "crib"
+    ],
     "photos": [
-      { "src": "local:clair-de-lune/clair-de-lune-chambre-hote-ecully.jpg", "alt": "Chambre Clair de Lune : lit double et fresque florale, chambre d'hôtes à Ecully" },
-      { "src": "local:clair-de-lune/clair-de-lune-salon-sejour.jpg", "alt": "Séjour lumineux, canapé et grande table en bois" },
-      { "src": "local:clair-de-lune/clair-de-lune-porte-coulissante.jpg", "alt": "Porte de grange coulissante ancienne" },
-      { "src": "local:clair-de-lune/clair-de-lune-kitchenette.jpg", "alt": "Cuisine vert sauge entièrement équipée" },
-      { "src": "local:clair-de-lune/clair-de-lune-salle-eau.jpg", "alt": "Salle d'eau privative avec douche à l'italienne" }
-    ]
+      {
+        "src": "local:clair-de-lune/clair-de-lune-chambre-hote-ecully.jpg",
+        "alt": "Chambre Clair de Lune : lit double et fresque florale, chambre d'hôtes à Ecully"
+      },
+      {
+        "src": "local:clair-de-lune/clair-de-lune-salon-sejour.jpg",
+        "alt": "Séjour lumineux, canapé et grande table en bois"
+      },
+      {
+        "src": "local:clair-de-lune/clair-de-lune-porte-coulissante.jpg",
+        "alt": "Porte de grange coulissante ancienne"
+      },
+      {
+        "src": "local:clair-de-lune/clair-de-lune-kitchenette.jpg",
+        "alt": "Cuisine vert sauge entièrement équipée"
+      },
+      {
+        "src": "local:clair-de-lune/clair-de-lune-salle-eau.jpg",
+        "alt": "Salle d'eau privative avec douche à l'italienne"
+      }
+    ],
+    "bed_options": []
   }
 ]

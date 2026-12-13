@@ -5,7 +5,7 @@ export function getFaq(s: Settings) {
   return [
     {
       q: "Le petit-déjeuner est-il compris dans le prix ?",
-      a: `Oui. Le petit-déjeuner est inclus dans chaque nuit : thé ou café, pain frais, viennoiseries, confitures, jus de fruits local et, selon la saison, gâteaux faits maison. Il est servi de ${s.breakfast_weekdays} en semaine et de ${s.breakfast_weekend} le week-end. Les allergies et régimes particuliers sont pris en compte : prévenez-nous simplement.`,
+      a: `Oui. Le petit-déjeuner est inclus dans chaque nuit : thé, café ou chocolat chaud, pain frais, viennoiseries, confitures, jus de fruits local et, selon la saison, gâteaux faits maison. Il est servi de ${s.breakfast_weekdays} en semaine et de ${s.breakfast_weekend} le week-end. Les allergies et régimes particuliers sont pris en compte : contactez-nous lors de votre réservation.`,
     },
     {
       q: "À quelle heure puis-je arriver et partir ?",
@@ -13,7 +13,7 @@ export function getFaq(s: Settings) {
     },
     {
       q: "Y a-t-il un parking ?",
-      a: "Nous n'avons pas de parking privé, mais le stationnement est possible dans les rues voisines. Les motos et vélos peuvent être garés en sécurité sur place.",
+      a: "Oui : le stationnement est gratuit dans la rue, à 20 m de la maison. Les motos et vélos peuvent être garés en sécurité sur place.",
     },
     {
       q: "Comment venir à Wisteria Villa sans voiture ?",
@@ -21,7 +21,7 @@ export function getFaq(s: Settings) {
     },
     {
       q: "Peut-on venir en famille avec des enfants ou un bébé ?",
-      a: "Bien sûr. Les chambres Nuit Enchantée et Clair de Lune accueillent jusqu'à 4 personnes (30 € par adulte et 15 € par enfant supplémentaire et par nuit). Les bébés de moins de 2 ans séjournent gratuitement et un lit parapluie est disponible sur demande.",
+      a: "Bien sûr. Les chambres Nuit Enchantée et Clair de Lune accueillent jusqu'à 4 personnes grâce à leur canapé-lit 140 × 200 (30 € par adulte et 15 € par enfant supplémentaire et par nuit). Les bébés de moins de 2 ans séjournent gratuitement et un lit bébé en bois est disponible sur demande.",
     },
     {
       q: "Les chambres disposent-elles d'une cuisine ?",
@@ -33,7 +33,7 @@ export function getFaq(s: Settings) {
     },
     {
       q: "Comment se passe le paiement ?",
-      a: "Le paiement se fait en ligne au moment de la réservation, par carte bancaire, Apple Pay ou Google Pay, via la plateforme sécurisée Stripe. Vous recevez immédiatement une confirmation par e-mail.",
+      a: "Le paiement se fait en ligne au moment de la réservation, par carte bancaire, via la plateforme sécurisée Stripe. Votre réservation est confirmée automatiquement dès le paiement, et vous recevez aussitôt un e-mail de confirmation.",
     },
     {
       q: "Les animaux sont-ils acceptés ?",

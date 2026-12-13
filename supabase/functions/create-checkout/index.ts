@@ -17,6 +17,7 @@ Deno.serve(async (req) => {
     const email = String(b.email || "").trim().toLowerCase().slice(0, 200);
     const phone = String(b.phone || "").trim().slice(0, 40);
     const message = String(b.message || "").trim().slice(0, 2000);
+    const bed_choice = String(b.bed_choice || "").trim().slice(0, 120);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(check_in) || !/^\d{4}-\d{2}-\d{2}$/.test(check_out)) return fail("Dates invalides");
     if (!guest_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Nom et e-mail valides requis");
@@ -30,6 +31,8 @@ Deno.serve(async (req) => {
       loadSettings(sb),
     ]);
     if (!room) return fail("Logement introuvable");
+    const bedOptions: string[] = Array.isArray(room.bed_options) ? room.bed_options : [];
+    if (bedOptions.length && !bedOptions.includes(bed_choice)) return fail("Choisissez la configuration du couchage");
 
     const window = Number(settings.booking_window_days || 365);
     if (diffDays(todayStr(), check_in) > window) return fail("Ces dates ne sont pas encore ouvertes à la réservation");
@@ -44,7 +47,7 @@ Deno.serve(async (req) => {
 
     // Réservation bloquée 30 minutes pendant le paiement (la contrainte SQL empêche tout chevauchement)
     const { data: booking, error } = await sb.from("bookings").insert({
-      room_id, check_in, check_out, adults, children, babies, guest_name, email, phone, message,
+      room_id, check_in, check_out, adults, children, babies, bed_choice: bedOptions.length ? bed_choice : "", guest_name, email, phone, message,
       amount_total: q.total, quote: q, status: "pending", source: "site",
       expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
     }).select().single();
@@ -55,6 +58,7 @@ Deno.serve(async (req) => {
     const site = SITE_URL();
     const session = await stripe("checkout/sessions", {
       mode: "payment",
+      payment_method_types: { 0: "card" }, // carte bancaire uniquement
       customer_email: email,
       client_reference_id: booking.id,
       locale: "fr",
@@ -71,7 +75,7 @@ Deno.serve(async (req) => {
             unit_amount: Math.round(q.total * 100),
             product_data: {
               name: `${room.name} — ${q.nights} nuit${q.nights > 1 ? "s" : ""}`,
-              description: `Du ${check_in} au ${check_out} · ${adults + children} voyageur(s) · petit-déjeuner inclus${q.touristTax ? " · taxe de séjour incluse" : ""}`,
+              description: `Du ${check_in} au ${check_out} · ${adults + children} voyageur(s)${bedOptions.length ? ` · ${bed_choice}` : ""} · petit-déjeuner inclus${q.touristTax ? " · taxe de séjour incluse" : ""}`,
             },
           },
         },

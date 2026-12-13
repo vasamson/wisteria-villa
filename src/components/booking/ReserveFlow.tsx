@@ -17,6 +17,7 @@ export default function ReserveFlow({ covers }: Props) {
   const [roomId, setRoomId] = useState("");
   const [range, setRange] = useState<DateRange>({ in: "", out: "" });
   const [guests, setGuests] = useState<Guests>({ adults: 2, children: 0, babies: 0 });
+  const [bedChoice, setBedChoice] = useState("");
   const [editing, setEditing] = useState<"" | "dates" | "guests">("");
   const [form, setForm] = useState({ guest_name: "", email: "", phone: "", message: "", accept_terms: false });
   const [sending, setSending] = useState(false);
@@ -50,6 +51,9 @@ export default function ReserveFlow({ covers }: Props) {
   }, [roomId, range, guests]);
 
   const room = data?.rooms.find((r) => r.id === roomId);
+  const bedOptions = room?.bed_options || [];
+  // Le choix de couchage ne vaut que pour la chambre sélectionnée
+  useEffect(() => { setBedChoice(""); }, [roomId]);
 
   const unavailable = useMemo(() => {
     if (!data) return new Set<string>();
@@ -77,11 +81,12 @@ export default function ReserveFlow({ covers }: Props) {
     e.preventDefault();
     setSubmitError("");
     if (!ready) return;
+    if (bedOptions.length && !bedChoice) { setSubmitError("Choisissez la configuration du couchage."); return; }
     if (!form.accept_terms) { setSubmitError("Merci d'accepter les conditions générales de vente."); return; }
     setSending(true);
     try {
       try { sessionStorage.setItem("wv-guest", JSON.stringify({ guest_name: form.guest_name, email: form.email, phone: form.phone })); } catch { /* */ }
-      const res = await createCheckout({ room_id: roomId, check_in: range.in, check_out: range.out, ...guests, ...form });
+      const res = await createCheckout({ room_id: roomId, check_in: range.in, check_out: range.out, ...guests, bed_choice: bedOptions.length ? bedChoice : "", ...form });
       location.href = res.url;
     } catch (err) {
       setSubmitError((err as Error).message);
@@ -162,6 +167,17 @@ export default function ReserveFlow({ covers }: Props) {
                 <label class="field"><span>E-mail</span><input required type="email" autocomplete="email" value={form.email} onInput={set("email")} disabled={!ready} /></label>
                 <label class="field"><span>Téléphone</span><input required type="tel" autocomplete="tel" value={form.phone} onInput={set("phone")} disabled={!ready} /></label>
               </div>
+              {bedOptions.length > 0 && (
+                <fieldset class="rf-beds">
+                  <legend>Couchage souhaité</legend>
+                  {bedOptions.map((o) => (
+                    <label class={`rf-bed ${bedChoice === o ? "is-on" : ""}`}>
+                      <input type="radio" name="bed_choice" value={o} required checked={bedChoice === o} onChange={() => setBedChoice(o)} disabled={!ready} />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <label class="field"><span>Un mot pour Evelyne (facultatif)</span>
                 <textarea maxLength={1000} placeholder="Heure d'arrivée, allergies, lit bébé, occasion particulière…" value={form.message} onInput={set("message")} disabled={!ready} />
               </label>
@@ -176,7 +192,7 @@ export default function ReserveFlow({ covers }: Props) {
               </button>
               <p class="rf-secure">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                {DEMO ? "Mode démo : aucun paiement réel ne sera effectué." : "Paiement sécurisé par Stripe · Carte bancaire, Apple Pay, Google Pay"}
+                {DEMO ? "Mode démo : aucun paiement réel ne sera effectué." : "Paiement sécurisé par carte bancaire (Stripe)"}
               </p>
             </form>
           </section>

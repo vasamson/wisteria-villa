@@ -10,12 +10,16 @@ import Bookings from "./Bookings";
 import Messages from "./Messages";
 import Rooms from "./Rooms";
 import SettingsView from "./SettingsView";
+import Guests from "./Guests";
+import Invoices from "./Invoices";
 
 const NAV = [
   ["dashboard", "Accueil", "home"],
   ["calendar", "Calendrier", "calendar"],
   ["bookings", "Réservations", "list"],
   ["messages", "Messages", "chat"],
+  ["guests", "Clients", "user"],
+  ["invoices", "Factures", "doc"],
   ["rooms", "Chambres", "bed"],
   ["settings", "Réglages", "settings"],
 ] as const;
@@ -90,6 +94,8 @@ function Shell({ photos, onSignOut }: { photos: Record<string, string>; onSignOu
     case "calendar": page = <CalendarView />; break;
     case "bookings": page = <Bookings openId={id} />; break;
     case "messages": page = <Messages openId={id} />; break;
+    case "guests": page = <Guests openId={id} />; break;
+    case "invoices": page = <Invoices openId={id} />; break;
     case "rooms": page = <Rooms openId={id} />; break;
     case "settings": page = <SettingsView onSignOut={onSignOut} />; break;
     default: page = <Dashboard />;

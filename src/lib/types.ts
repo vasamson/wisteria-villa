@@ -17,6 +17,8 @@ export interface Room {
   description: string;
   size_m2: number;
   bed: string;
+  /** Configurations proposées au voyageur à la réservation (ex. un grand lit / deux lits séparés). */
+  bed_options?: string[];
   base_guests: number;
   max_guests: number;
   base_price: number;
@@ -51,6 +53,11 @@ export interface Settings {
   booking_window_days: number;
   arrival_instructions: string;
   templates: { title: string; body: string }[];
+  // Facturation (affiché sur les factures)
+  billing_name?: string;       // nom ou raison sociale
+  billing_siret?: string;
+  billing_vat_note?: string;   // ex. « TVA non applicable, art. 293 B du CGI »
+  billing_footer?: string;     // ex. « Facture acquittée. »
 }
 
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "refunded" | "blocked";
@@ -65,6 +72,8 @@ export interface Booking {
   adults: number;
   children: number;
   babies: number;
+  bed_choice?: string;
+  guest_id?: string | null;
   guest_name: string;
   email: string;
   phone: string;
@@ -78,6 +87,42 @@ export interface Booking {
   source: string;
   created_at: string;
   expires_at?: string | null;
+}
+
+/** Fiche client : créée automatiquement à la première réservation confirmée (rapprochement par e-mail). */
+export interface Guest {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  address: string;      // adresse postale, utilisée sur les factures
+  preferences: string;  // goûts, habitudes, allergies…
+  notes: string;        // note libre, privée
+  created_at: string;
+}
+
+export interface InvoiceLine {
+  label: string;
+  qty: number;
+  unit: number; // prix unitaire TTC
+}
+
+/** Facture (ou avoir) : non modifiable une fois émise. */
+export interface Invoice {
+  id: string;
+  number: string;           // attribué à l'émission, chronologique : 2027-0001
+  kind: "invoice" | "credit";
+  credit_of?: string | null; // facture corrigée par cet avoir
+  booking_id?: string | null;
+  guest_id?: string | null;
+  issued_on: string;        // AAAA-MM-JJ
+  client_name: string;
+  client_address: string;
+  lines: InvoiceLine[];
+  total: number;
+  notes: string;
+  created_at: string;
 }
 
 export interface Message {

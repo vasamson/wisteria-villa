@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
     const roomName = b.rooms?.name ?? b.room_id;
     const recap = `<p><strong>${esc(roomName)}</strong><br>Du ${frDate(b.check_in)} au ${frDate(b.check_out)}<br>
       ${b.adults} adulte(s)${b.children ? `, ${b.children} enfant(s)` : ""}${b.babies ? `, ${b.babies} bébé(s)` : ""}<br>
+      ${b.bed_choice ? `Couchage : ${esc(b.bed_choice)}<br>` : ""}
       Montant réglé : <strong>${euro((session.amount_total || 0) / 100)}</strong><br>Référence : ${esc(b.ref)}</p>`;
 
     await sendEmail(

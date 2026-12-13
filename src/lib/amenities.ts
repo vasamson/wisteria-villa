@@ -11,7 +11,7 @@ export const AMENITIES: Record<string, { label: string; icon: string }> = {
   hairdryer: { label: "Sèche-cheveux", icon: '<circle cx="9" cy="9" r="5"/><path d="M14 8h7v3h-7"/><path d="M8 14l-1 7h3l1-7"/>' },
   towels: { label: "Linge de lit et serviettes fournis", icon: '<path d="M5 4h14v16H5z"/><path d="M5 9h14M5 15h14"/>' },
   cleaning: { label: "Ménage inclus", icon: '<path d="M12 3v8"/><path d="M8 11h8l1 10H7l1-10Z"/><path d="M10 15v4M14 15v4"/>' },
-  crib: { label: "Lit bébé sur demande", icon: '<rect x="3" y="8" width="18" height="10" rx="1"/><path d="M7 8v10M11 8v10M15 8v10M3 21v-3M21 21v-3"/>' },
+  crib: { label: "Lit bébé en bois sur demande", icon: '<rect x="3" y="8" width="18" height="10" rx="1"/><path d="M7 8v10M11 8v10M15 8v10M3 21v-3M21 21v-3"/>' },
   twin: { label: "Lit séparable en 2 lits simples", icon: '<rect x="2" y="9" width="9" height="8" rx="1"/><rect x="13" y="9" width="9" height="8" rx="1"/><path d="M2 20v-3M11 20v-3M13 20v-3M22 20v-3"/>' },
   nosmoking: { label: "Non-fumeur", icon: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>' },
 };

@@ -11,7 +11,7 @@ export function lodgingSchema(settings: Settings, site: URL, images: string[], r
     name: settings.name,
     alternateName: "Wisteria Villa, chambres d'hôtes à Écully",
     description:
-      "Quatre chambres d'hôtes de 32 m² avec salle d'eau privative, kitchenette et petit-déjeuner maison inclus, à Écully, aux portes de Lyon, près de l'EM Lyon, de Centrale Lyon et de l'Institut Paul Bocuse.",
+      "Quatre chambres d'hôtes de 32 m² avec salle d'eau privative, kitchenette et petit-déjeuner maison inclus, à Écully, aux portes de Lyon, près de Centrale Lyon, de l'Institut Lyfe, de l'école d'ostéopathie ISOstéo et du groupe SEB, à quelques minutes de l'autoroute A6.",
     url: site.href,
     telephone: settings.phone,
     email: settings.email,
@@ -19,7 +19,7 @@ export function lodgingSchema(settings: Settings, site: URL, images: string[], r
     logo: new URL("/apple-touch-icon.png", site).href,
     priceRange: `À partir de ${minPrice} € la nuit`,
     currenciesAccepted: "EUR",
-    paymentAccepted: "Carte bancaire, Apple Pay, Google Pay",
+    paymentAccepted: "Carte bancaire",
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address.street,

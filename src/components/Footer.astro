@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
         <p class="h">Suivez-nous</p>
         <ul>
           <li><a href={settings.instagram} rel="noopener" target="_blank">Instagram</a></li>
-          <li><a href={settings.facebook} rel="noopener" target="_blank">Facebook</a></li>
+          {settings.facebook && <li><a href={settings.facebook} rel="noopener" target="_blank">Facebook</a></li>}
           <li><a href={settings.google_maps_url} rel="noopener" target="_blank">Google Maps</a></li>
         </ul>
       </div>

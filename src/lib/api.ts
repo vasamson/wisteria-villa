@@ -4,8 +4,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, url } from "./config";
 import * as demo from "./demo";
-import type { Availability, Booking, DayRate, Feed, Message, Room, Settings } from "./types";
-import { quote } from "../../supabase/functions/_shared/pricing.ts";
+import type { Availability, Booking, DayRate, Feed, Guest, Invoice, Message, Room, Settings } from "./types";
+import { quote, todayStr } from "../../supabase/functions/_shared/pricing.ts";
 
 // Chargé à la demande : la librairie Supabase n'alourdit pas les pages en mode démo
 let _sb: Promise<SupabaseClient> | null = null;
@@ -71,6 +71,7 @@ export interface CheckoutPayload {
   adults: number;
   children: number;
   babies: number;
+  bed_choice?: string;
   guest_name: string;
   email: string;
   phone: string;
@@ -93,6 +94,8 @@ export async function createCheckout(p: CheckoutPayload): Promise<{ url: string;
       status: "confirmed", source: "site", created_at: new Date().toISOString(),
     };
     delete (b as any).accept_terms;
+    if (!room.bed_options?.length) b.bed_choice = "";
+    demo.linkGuest(db, b);
     db.bookings.push(b);
     if (p.message) db.messages.push({ id: demo.uid(), booking_id: b.id, sender: "guest", body: p.message, created_at: b.created_at, read_at: null });
     return { url: url(`ma-reservation/?ref=${b.ref}&t=${b.access_token}&paid=1`), ref: b.ref };
@@ -197,6 +200,7 @@ export const admin = {
         if (b.id) {
           const i = db.bookings.findIndex((x) => x.id === b.id);
           db.bookings[i] = { ...db.bookings[i], ...b } as Booking;
+          demo.linkGuest(db, db.bookings[i]);
           return db.bookings[i];
         }
         const nb: Booking = {
@@ -204,6 +208,7 @@ export const admin = {
           message: "", note: "", amount_total: 0, amount_paid: 0, amount_refunded: 0, status: "confirmed", source: "manual",
           created_at: new Date().toISOString(), ...b,
         } as Booking;
+        demo.linkGuest(db, nb);
         db.bookings.push(nb);
         return nb;
       });
@@ -228,6 +233,60 @@ export const admin = {
       });
     }
     await fn("admin-actions", { action: refund > 0 ? "refund" : "cancel", booking_id: id, amount: refund, notify }, true);
+  },
+
+  // ------------------------------------------------------------ Fiches clients
+  async guests(): Promise<Guest[]> {
+    if (DEMO) return demo.load().guests.slice();
+    return check(await (await sb()).from("guests").select("*").order("name")) as Guest[];
+  },
+
+  async saveGuest(g: Partial<Guest> & { name: string }): Promise<Guest> {
+    const clean = { ...g, email: (g.email || "").trim().toLowerCase() };
+    if (DEMO) {
+      return demo.mutate((db) => {
+        const dup = clean.email && db.guests.find((x) => x.id !== g.id && x.email === clean.email);
+        if (dup) throw new Error(`Une fiche existe déjà avec cet e-mail : ${dup.name}.`);
+        if (g.id) {
+          const i = db.guests.findIndex((x) => x.id === g.id);
+          db.guests[i] = { ...db.guests[i], ...clean } as Guest;
+          return db.guests[i];
+        }
+        const ng: Guest = { id: demo.uid(), phone: "", company: "", address: "", preferences: "", notes: "", created_at: new Date().toISOString(), ...clean } as Guest;
+        db.guests.push(ng);
+        return ng;
+      });
+    }
+    const { id, created_at: _c, ...rest } = clean as any;
+    const r = id ? await (await sb()).from("guests").update(rest).eq("id", id).select().single() : await (await sb()).from("guests").insert(rest).select().single();
+    if (r.error?.code === "23505") throw new Error("Une fiche existe déjà avec cet e-mail.");
+    return check(r) as Guest;
+  },
+
+  /** Supprime la fiche (droit à l'effacement) : les réservations et factures sont conservées. */
+  async deleteGuest(id: string) {
+    if (DEMO) return demo.mutate((db) => { db.guests = db.guests.filter((g) => g.id !== id); db.bookings.forEach((b) => { if (b.guest_id === id) b.guest_id = null; }); });
+    check(await (await sb()).from("guests").delete().eq("id", id));
+  },
+
+  // ------------------------------------------------------------ Factures
+  async invoices(): Promise<Invoice[]> {
+    if (DEMO) return demo.load().invoices.slice();
+    return check(await (await sb()).from("invoices").select("*").order("created_at", { ascending: false })) as Invoice[];
+  },
+
+  /** Émet une facture : numéro et date sont attribués à ce moment-là, elle n'est plus modifiable ensuite. */
+  async createInvoice(inv: Omit<Invoice, "id" | "number" | "issued_on" | "created_at" | "total">): Promise<Invoice> {
+    const total = Math.round(inv.lines.reduce((s, l) => s + l.qty * l.unit, 0) * 100) / 100;
+    if (DEMO) {
+      return demo.mutate((db) => {
+        const issued_on = todayStr();
+        const ni: Invoice = { ...inv, total, id: demo.uid(), number: demo.nextInvoiceNumber(db, issued_on), issued_on, created_at: new Date().toISOString() };
+        db.invoices.push(ni);
+        return ni;
+      });
+    }
+    return check(await (await sb()).from("invoices").insert({ ...inv, total }).select().single()) as Invoice;
   },
 
   async messages(): Promise<Message[]> {

@@ -15,7 +15,7 @@ const h = (t: string) => t.replace(":00", "h").replace(":", "h");
   <p>Les prix sont indiqués en euros, toutes taxes comprises, par nuit et pour deux personnes. Ils incluent le petit-déjeuner, le linge de lit et de toilette et le ménage. Les voyageurs supplémentaires, lorsque la chambre le permet, sont facturés selon le tarif affiché au moment de la réservation. La taxe de séjour, reversée à la Métropole de Lyon, est ajoutée au montant total{s.tourist_tax_per_adult_night ? ` (${s.tourist_tax_per_adult_night.toFixed(2).replace(".", ",")} € par adulte et par nuit)` : ""}.</p>
 
   <h2>3. Réservation et paiement</h2>
-  <p>La réservation est ferme dès le paiement intégral en ligne, par carte bancaire, Apple Pay ou Google Pay, via la plateforme sécurisée Stripe. Une confirmation est envoyée par e-mail. {s.name} n'a jamais accès à vos données bancaires.</p>
+  <p>La réservation est ferme dès le paiement intégral en ligne, par carte bancaire, via la plateforme sécurisée Stripe. Une confirmation est envoyée par e-mail. {s.name} n'a jamais accès à vos données bancaires.</p>
 
   <h2>4. Annulation par le voyageur</h2>
   <ul>

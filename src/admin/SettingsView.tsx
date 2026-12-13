@@ -107,6 +107,21 @@ export default function SettingsView({ onSignOut }: { onSignOut: () => void }) {
           </section>
 
           <section class="ad-card ad-form">
+            <h2>Facturation</h2>
+            <p class="ad-help">Ces informations figurent sur chaque facture, avec l'adresse, le téléphone et l'e-mail ci-contre.</p>
+            <div class="ad-2">
+              <Field label="Nom ou raison sociale"><input class="ad-input" value={s.billing_name || ""} placeholder={s.owner} onInput={txt("billing_name")} /></Field>
+              <Field label="SIRET"><input class="ad-input" value={s.billing_siret || ""} onInput={txt("billing_siret")} /></Field>
+            </div>
+            <Field label="Mention TVA" hint="Si vous ne facturez pas la TVA : « TVA non applicable, art. 293 B du CGI ». À confirmer avec votre comptable.">
+              <input class="ad-input" value={s.billing_vat_note || ""} onInput={txt("billing_vat_note")} />
+            </Field>
+            <Field label="Pied de facture" hint="Ex. « Facture acquittée par carte bancaire. »">
+              <input class="ad-input" value={s.billing_footer || ""} onInput={txt("billing_footer")} />
+            </Field>
+          </section>
+
+          <section class="ad-card ad-form">
             <h2>Booking.com, Airbnb : synchronisation</h2>
             <p class="ad-help"><strong>1. Exporter</strong> : copiez ce lien dans Booking.com (Tarifs et disponibilités → Synchroniser les calendriers) ou Airbnb (Calendrier → Disponibilités → Associer des calendriers). Les réservations faites ici y bloqueront les dates.</p>
             <ul class="ad-ical">

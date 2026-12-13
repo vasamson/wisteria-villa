@@ -148,6 +148,10 @@ function RoomEditor({ room }: { room: Room }) {
               <Field label="Surface (m²)"><input class="ad-input" type="number" min="0" value={r.size_m2} onInput={num("size_m2")} /></Field>
               <Field label="Couchage"><input class="ad-input" value={r.bed} onInput={txt("bed")} /></Field>
             </div>
+            <Field label="Choix de couchage proposé à la réservation" hint="Une option par ligne (ex. « Un grand lit 180 × 200 » puis « Deux lits séparés 90 × 200 »). Laissez vide si la chambre n'a qu'une configuration.">
+              <textarea class="ad-input" rows={2} value={(r.bed_options || []).join("\n")}
+                onChange={(e) => setR({ ...r, bed_options: (e.target as HTMLTextAreaElement).value.split("\n").map((x) => x.trim()).filter(Boolean) })} />
+            </Field>
             <div class="ad-2">
               <Field label="Personnes incluses"><input class="ad-input" type="number" min="1" value={r.base_guests} onInput={num("base_guests")} /></Field>
               <Field label="Capacité maximale"><input class="ad-input" type="number" min="1" value={r.max_guests} onInput={num("max_guests")} /></Field>

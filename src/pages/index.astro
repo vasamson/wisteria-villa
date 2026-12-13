@@ -22,9 +22,11 @@ const schemaImages = await Promise.all(
 const included = ["breakfast", "private_bathroom", "kitchenette", "wifi", "ac", "cleaning", "towels", "coffee"];
 const nearby = [
   { name: "Centre de Lyon", detail: "en bus, arrêt à 200 m" },
-  { name: "EM Lyon Business School", detail: "à Écully" },
   { name: "École Centrale de Lyon", detail: "à Écully" },
-  { name: "Institut Paul Bocuse", detail: "à Écully" },
+  { name: "Institut Lyfe", detail: "à Écully" },
+  { name: "ISOstéo, école d'ostéopathie", detail: "à Écully" },
+  { name: "Groupe SEB (siège)", detail: "à Écully" },
+  { name: "Autoroute A6", detail: "accès à quelques minutes" },
   { name: "Eurexpo", detail: "≈ 25 min en voiture" },
   { name: "Aéroport Saint-Exupéry", detail: "≈ 25 min en voiture" },
 ];
@@ -46,7 +48,7 @@ const motifSvg = motif.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "hm-");
         <h1 class="rise" style="--d:1">Quatre chambres comme <em>de petits appartements</em>, aux portes de Lyon.</h1>
         <p class="lead rise" style="--d:2">
           32 m² chacune, une salle d'eau privative, un coin cuisine et un petit-déjeuner fait maison chaque matin.
-          À deux pas de l'EM Lyon, de Centrale et de l'Institut Paul Bocuse.
+          À deux pas de Centrale, de l'Institut Lyfe, de l'école d'ostéopathie et du groupe SEB.
         </p>
         <div class="rise-search" style="--d:3"><SearchBar client:idle /></div>
         <p class="hero-meta rise" style="--d:4">
@@ -126,7 +128,8 @@ const motifSvg = motif.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "hm-");
         <h2>Wisteria, <em>la glycine</em> en anglais.</h2>
         <p class="lead">Au cœur d'Écully, derrière un vieux mur de pierres et une cour pavée, Wisteria Villa vous accueille dans une maison pleine de caractère.</p>
         <p>Evelyne y a imaginé quatre chambres d'hôtes pensées comme de vrais petits appartements : assez d'espace pour poser ses valises une semaine, travailler au calme ou partager un dîner improvisé, et la chaleur d'un accueil personnel que l'on ne trouve pas à l'hôtel.</p>
-        <p>Que vous veniez pour un salon à Eurexpo, rendre visite à un étudiant de l'EM Lyon ou de Centrale, ou découvrir Lyon et les Monts d'Or, vous trouverez ici un point de chute paisible, à quelques minutes de la ville.</p>
+        <p>Que vous veniez pour une formation, un concours, un salon à Eurexpo, rendre visite à la famille ou découvrir Lyon et les Monts d'Or, vous trouverez ici un point de chute paisible, à quelques minutes de la ville.</p>
+        <p>Facile d'accès, la maison est toute proche de l'autoroute A6.</p>
         <p class="signature">Evelyne, votre hôte</p>
       </div>
     </div>
@@ -139,10 +142,10 @@ const motifSvg = motif.replace(/<\?xml[^>]*>/, "").replaceAll("cls-", "hm-");
         <p class="eyebrow">Le petit-déjeuner</p>
         <h2>Chaque matin, <em>fait maison</em> et inclus.</h2>
         <ul class="bf-list">
-          <li>Thé ou café, jus de fruits local</li>
+          <li>Thé, café ou chocolat chaud, jus de fruits local</li>
           <li>Pain frais, viennoiseries et confitures</li>
           <li>Gâteaux maison selon la saison</li>
-          <li>Allergies et régimes pris en compte</li>
+          <li>Allergies et régimes pris en compte <small>(contactez-nous lors de votre réservation)</small></li>
         </ul>
         <dl class="bf-hours">
           <div><dt>En semaine</dt><dd>{settings.breakfast_weekdays}</dd></div>

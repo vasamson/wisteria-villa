@@ -26,7 +26,7 @@ npm run dev          # http://localhost:4321
 | **Astro** (pages HTML générées à l'avance) | Site public rapide, idéal pour Google | – |
 | **GitHub Pages** | Hébergement du site | Gratuit (dépôt public) |
 | **Supabase** | Base de données, connexion admin, messagerie en temps réel, photos, fonctions serveur | Gratuit (offre Free) |
-| **Stripe Checkout** | Paiement CB, Apple Pay, Google Pay | ≈ 1,5 % + 0,25 € par réservation (cartes européennes standard), sans abonnement |
+| **Stripe Checkout** | Paiement par carte bancaire | ≈ 1,5 % + 0,25 € par réservation (cartes européennes standard), sans abonnement |
 | **Resend** | E-mails de confirmation et de messagerie | Gratuit jusqu'à 3 000 e-mails/mois |
 | **iCal** | Synchronisation avec Booking.com / Airbnb | Gratuit |
 
@@ -35,6 +35,14 @@ npm run dev          # http://localhost:4321
 Pourquoi pas une solution clé en main (Lodgify, Amenitiz, Beds24…) ? Elles coûtent 15 à 60 €/mois, imposent leur design et sont moins bien référencées. Ici, le site lui appartient.
 
 > Supabase Free met en pause un projet inactif depuis 7 jours. La synchronisation iCal, qui tourne toutes les 30 minutes, suffit à le garder actif. Une fois en production, l'offre Pro (25 $/mois) ajoute des sauvegardes quotidiennes : c'est optionnel.
+
+### Espace propriétaire
+
+Tableau de bord, calendrier, réservations, messagerie, **clients**, **factures**, chambres et réglages.
+
+- **Clients** : chaque réservation confirmée crée ou complète la fiche du client, reconnu par son e-mail (déclencheur SQL `link_guest`). La fiche garde les coordonnées, l'adresse (pour les factures), les goûts et préférences, et l'historique des séjours.
+- **Factures** : préremplies depuis une réservation (détail du prix, taxe de séjour), modifiables jusqu'à l'émission, puis numérotées automatiquement (`2027-0001`, `2027-0002`…, déclencheur SQL `number_invoice`). Une facture émise ne peut ni être modifiée ni être supprimée : on la corrige par un avoir. Impression ou PDF depuis le navigateur. Les mentions légales (SIRET, TVA) se règlent dans *Réglages → Facturation*.
+- **Couchage** : une chambre peut proposer plusieurs configurations au moment de réserver (Souffle de songe : un grand lit ou deux lits séparés). Réglable dans *Chambres*.
 
 ### Arborescence
 
@@ -86,8 +94,9 @@ supabase/
 
 ### b. Stripe
 1. Ouvrir le compte au nom d'Evelyne ou de sa société. Il faut une pièce d'identité, un IBAN et, une fois créé, le SIRET.
-2. *Développeurs → Webhooks* : ajouter `https://<ref>.supabase.co/functions/v1/stripe-webhook`, avec les événements `checkout.session.completed` et `checkout.session.expired`.
-3. Tester d'abord avec les clés **test** (`sk_test_...`) et la carte `4242 4242 4242 4242`.
+2. *Paramètres → Moyens de paiement* : ne laisser que la **carte bancaire** (désactiver Apple Pay, Google Pay, Link…). Le site demande déjà « carte uniquement » à Stripe, mais Apple Pay et Google Pay dépendent aussi de ce réglage.
+3. *Développeurs → Webhooks* : ajouter `https://<ref>.supabase.co/functions/v1/stripe-webhook`, avec les événements `checkout.session.completed` et `checkout.session.expired`.
+4. Tester d'abord avec les clés **test** (`sk_test_...`) et la carte `4242 4242 4242 4242`.
 
 ### c. Resend (e-mails)
 Ajouter le domaine du site et ses enregistrements DNS, pour que les e-mails partent de `bienvenue@domaine.fr` sans finir en spam.
@@ -111,7 +120,7 @@ Dans l'admin, *Réglages → Synchronisation* :
 
 **Déjà fait dans le code :**
 - Pages HTML statiques et rapides, photos WebP en plusieurs tailles, noms de fichiers descriptifs et textes alternatifs.
-- Titres et descriptions optimisés pour « chambre d'hôtes Écully », « Lyon », « EM Lyon », « Centrale », « Institut Paul Bocuse » et « Eurexpo ».
+- Titres et descriptions optimisés pour « chambre d'hôtes Écully », « Lyon », « Centrale », « Institut Lyfe », « école d'ostéopathie », « groupe SEB », « A6 » et « Eurexpo ».
 - **Données structurées schema.org** : fiche `BedAndBreakfast` (adresse, GPS, prix, photos, horaires), `HotelRoom` pour chaque chambre, `FAQPage`, fil d'Ariane. Elles permettent à Google d'afficher une fiche riche.
 - Image et texte de partage (Open Graph) pour WhatsApp, Facebook et iMessage.
 - Plan du site (`sitemap-index.xml`), `robots.txt`, URL canoniques.

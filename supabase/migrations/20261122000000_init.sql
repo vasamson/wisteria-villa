@@ -28,6 +28,7 @@ create table if not exists public.rooms (
   description text default '',
   size_m2 int default 0,
   bed text default '',
+  bed_options jsonb not null default '[]', -- choix de couchage proposé à la réservation
   base_guests int not null default 2,
   max_guests int not null default 2,
   base_price numeric(10,2) not null default 120,
@@ -65,17 +66,33 @@ create table if not exists public.ical_feeds (
   last_error text
 );
 
+-- ---------------------------------------------------------------- Fiches clients
+create table if not exists public.guests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  company text not null default '',
+  address text not null default '',     -- adresse postale (factures)
+  preferences text not null default '', -- goûts, habitudes, allergies
+  notes text not null default '',       -- note privée
+  created_at timestamptz default now()
+);
+create unique index if not exists guests_email on public.guests (lower(email)) where email <> '';
+
 -- ---------------------------------------------------------------- Réservations
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
   ref text unique not null default ('WV-' || upper(substr(md5(random()::text), 1, 6))),
   access_token text not null default encode(gen_random_bytes(18), 'hex'),
   room_id text not null references public.rooms(id),
+  guest_id uuid references public.guests(id) on delete set null,
   check_in date not null,
   check_out date not null,
   adults int not null default 1,
   children int not null default 0,
   babies int not null default 0,
+  bed_choice text default '',           -- configuration choisie (ex. deux lits séparés)
   guest_name text default '',
   email text default '',
   phone text default '',
@@ -105,6 +122,63 @@ alter table public.bookings add constraint no_overlap exclude using gist (
 
 create index if not exists bookings_room_dates on public.bookings(room_id, check_in, check_out);
 create unique index if not exists bookings_external_uid on public.bookings(room_id, external_uid) where external_uid is not null;
+
+-- Rattache chaque réservation confirmée à une fiche client (même e-mail = même client)
+create or replace function public.link_guest() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare gid uuid;
+begin
+  if new.guest_id is not null or new.status <> 'confirmed' or new.source = 'ical' or coalesce(new.guest_name, '') = '' then
+    return new;
+  end if;
+  if coalesce(new.email, '') <> '' then
+    insert into public.guests (name, email, phone) values (new.guest_name, lower(new.email), coalesce(new.phone, ''))
+    on conflict (lower(email)) where email <> '' do update set phone = case when guests.phone = '' then excluded.phone else guests.phone end
+    returning id into gid;
+  else
+    insert into public.guests (name, phone) values (new.guest_name, coalesce(new.phone, '')) returning id into gid;
+  end if;
+  new.guest_id := gid;
+  return new;
+end $$;
+drop trigger if exists bookings_link_guest on public.bookings;
+create trigger bookings_link_guest before insert or update of status, guest_id on public.bookings
+  for each row execute function public.link_guest();
+
+-- ---------------------------------------------------------------- Factures
+-- Numérotation chronologique continue, sans trou, attribuée par la base. Une facture émise
+-- ne se modifie ni ne se supprime (obligation légale) : on la corrige par un avoir.
+create table if not exists public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  number text unique,
+  kind text not null default 'invoice' check (kind in ('invoice', 'credit')),
+  credit_of uuid references public.invoices(id),
+  booking_id uuid references public.bookings(id) on delete set null,
+  guest_id uuid references public.guests(id) on delete set null,
+  issued_on date not null default current_date,
+  client_name text not null,
+  client_address text not null default '',
+  lines jsonb not null default '[]',
+  total numeric(10,2) not null default 0,
+  notes text not null default '',
+  created_at timestamptz default now()
+);
+create index if not exists invoices_booking on public.invoices(booking_id);
+
+create or replace function public.number_invoice() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare y text; n int;
+begin
+  new.issued_on := current_date; -- date d'émission = date du jour, garantit l'ordre chronologique
+  y := to_char(new.issued_on, 'YYYY');
+  perform pg_advisory_xact_lock(hashtext('invoice_number'));
+  select coalesce(max(split_part(number, '-', 2)::int), 0) + 1 into n from public.invoices where number like y || '-%';
+  new.number := y || '-' || lpad(n::text, 4, '0');
+  new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists invoices_number on public.invoices;
+create trigger invoices_number before insert on public.invoices for each row execute function public.number_invoice();
 
 -- ---------------------------------------------------------------- Messagerie
 create table if not exists public.messages (
@@ -143,6 +217,8 @@ alter table public.settings enable row level security;
 alter table public.ical_feeds enable row level security;
 alter table public.bookings enable row level security;
 alter table public.messages enable row level security;
+alter table public.guests enable row level security;
+alter table public.invoices enable row level security;
 
 drop policy if exists "admins self" on public.admins;
 create policy "admins self" on public.admins for select using (user_id = auth.uid());
@@ -171,6 +247,14 @@ drop policy if exists "bookings admin" on public.bookings;
 create policy "bookings admin" on public.bookings for all using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "messages admin" on public.messages;
 create policy "messages admin" on public.messages for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "guests admin" on public.guests;
+create policy "guests admin" on public.guests for all using (public.is_admin()) with check (public.is_admin());
+-- Factures : lecture et création seulement (ni modification, ni suppression)
+drop policy if exists "invoices read" on public.invoices;
+create policy "invoices read" on public.invoices for select using (public.is_admin());
+drop policy if exists "invoices insert" on public.invoices;
+create policy "invoices insert" on public.invoices for insert with check (public.is_admin());
 
 grant execute on function public.public_availability(date, date) to anon, authenticated;
 

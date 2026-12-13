@@ -100,7 +100,7 @@ const facts = [
             <Photo src="local:reve-en-soie/petit-dejeuner-the-granola.jpg" alt="Petit-déjeuner maison servi à Wisteria Villa" sizes="220px" widths={[300, 440]} />
             <div>
               <h2>Petit-déjeuner inclus</h2>
-              <p>Pain frais, viennoiseries, confitures, jus de fruits local, thé ou café, et gâteaux maison selon la saison. Servi de {settings.breakfast_weekdays} en semaine, {settings.breakfast_weekend} le week-end.</p>
+              <p>Pain frais, viennoiseries, confitures, jus de fruits local, thé, café ou chocolat chaud, et gâteaux maison selon la saison. Servi de {settings.breakfast_weekdays} en semaine, {settings.breakfast_weekend} le week-end.</p>
             </div>
           </section>
 
@@ -110,10 +110,10 @@ const facts = [
               <div><dt>Arrivée</dt><dd>De {h(settings.checkin_from)} à {h(settings.checkin_to)}</dd></div>
               <div><dt>Départ</dt><dd>Avant {h(settings.checkout_until)}</dd></div>
               <div><dt>Voyageurs supp.</dt><dd>{room.max_guests > room.base_guests ? `${room.extra_adult} € / adulte, ${room.extra_child} € / enfant, par nuit` : "Logement pour 2 personnes"}</dd></div>
-              <div><dt>Bébés</dt><dd>Gratuit, lit parapluie sur demande</dd></div>
+              <div><dt>Bébés</dt><dd>Gratuit, lit bébé en bois sur demande</dd></div>
               <div><dt>Accès</dt><dd>À l'étage, par un escalier</dd></div>
               <div><dt>Animaux</dt><dd>Non acceptés</dd></div>
-              <div><dt>Stationnement</dt><dd>Dans la rue (pas de parking privé)</dd></div>
+              <div><dt>Stationnement</dt><dd>Gratuit dans la rue, à 20 m</dd></div>
               <div><dt>Annulation</dt><dd>Gratuite jusqu'à {settings.free_cancellation_days} jours avant</dd></div>
             </dl>
           </section>
